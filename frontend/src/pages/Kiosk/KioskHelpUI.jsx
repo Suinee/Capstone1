@@ -4,6 +4,7 @@ import { getKioskHelpContent } from "../../features/hesitation/helpContent";
 import useKioskHelpHighlight from "../../features/hesitation/useKioskHelpHighlight";
 import useHelpPanelPosition from "../../features/hesitation/useHelpPanelPosition";
 import AIHelpPanel from "../../features/hesitation/components/AIHelpPanel";
+import { supportsAiHelp } from "../../features/hesitation/aiHelpApi";
 import "./KioskHelpUI.css";
 
 export default function KioskHelpUI({ rootRef, getContent = getKioskHelpContent }) {
@@ -11,11 +12,12 @@ export default function KioskHelpUI({ rootRef, getContent = getKioskHelpContent 
     screenId,
     screenVisitId,
     measuring,
-    score,
+    sessionId,
     task,
     lastSignals,
     help,
     openHelp,
+    expandHelp,
     closeHelp,
 
     helpDialogMode: dialogMode,
@@ -75,21 +77,16 @@ export default function KioskHelpUI({ rootRef, getContent = getKioskHelpContent 
     setDialogMode("staff");
   };
 
-  // 추후 AI에 전달할 화면 맥락입니다.
-  // 입력값 원문이나 전체 행동 로그는 포함하지 않습니다.
+  const targetId = help.highlightTargetId ?? task.targetId;
+  const supportsAi = supportsAiHelp(screenId, targetId);
   const aiContext = {
+    sessionId,
     screenId,
     screenVisitId,
-    screenTitle: content.title,
-    targetId: help.highlightTargetId ?? task.targetId,
-    observedTargetId: help.observedTargetId,
-    helpKey: help.helpKey,
-    phase: task.phase,
-    score,
-    recentSignals: lastSignals.map((signal) => ({
-      ruleId: signal.ruleId,
-      targetId: signal.targetId,
-    })),
+    targetId,
+    selectionComplete: task.context.selectionComplete,
+    isEditing: task.context.isEditing,
+    recentSignals: lastSignals,
   };
 
   return (
@@ -149,16 +146,19 @@ export default function KioskHelpUI({ rootRef, getContent = getKioskHelpContent 
           <div id="kiosk-context-help-text" aria-live="polite">
             {level < 3 ? (
               <p>{content.levels[level - 1]}</p>
-            ) : (
+            ) : supportsAi ? (
               <AIHelpPanel
-                key={`${screenVisitId}:${task.phase}:${help.helpKey}:${help.highlightTargetId}`}
+                key={`${sessionId}:${screenVisitId}:${targetId}:${aiContext.selectionComplete}:${aiContext.isEditing}`}
                 context={aiContext}
                 fallbackText={content.levels[1]}
               />
-            )}
+            ) : <p>{content.levels[1]}</p>}
           </div>
 
           <div className="kiosk-help-panel-actions">
+            {supportsAi && level < 3 && (
+              <button type="button" onClick={expandHelp}>더 자세히 보기</button>
+            )}
             <button type="button" onClick={handleStaffCall}>
               직원 호출
             </button>

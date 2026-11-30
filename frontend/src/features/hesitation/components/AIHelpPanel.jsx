@@ -1,30 +1,42 @@
+import { useEffect, useState } from "react";
+import { requestAiHelp } from "../aiHelpApi.js";
+
 export default function AIHelpPanel({ context, fallbackText }) {
-  /*
-   * 추후 AI 연결 위치입니다.
-   *
-   * context에 담기는 정보:
-   * - screenId: 현재 화면
-   * - screenVisitId: 현재 화면 방문 ID
-   * - screenTitle: 화면 이름
-   * - targetId: 현재 도움 대상
-   * - phase: 선택 중인지, 진행 단계인지
-   * - score: 망설임 점수
-   * - recentSignals: 최근 망설임 판단 신호
-   *
-   * 현재는 AI 요청을 보내지 않고 기본 안내를 표시합니다.
-   * AI 연결 시에는 백엔드에 요청하고, 화면 변경 시 요청을
-   * 취소하거나 이전 방문의 응답을 무시하도록 구현합니다.
-   */
+  // 부모는 방문·대상·선택 상태가 바뀌면 패널을 새로 연다. 측정 tick 중에는 한 번만 요청한다.
+  const [openingContext] = useState(context);
+  const [status, setStatus] = useState("loading");
+  const [result, setResult] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    // StrictMode의 첫 setup이 정리된 뒤 실제로 열린 패널만 모델을 호출한다.
+    const start = setTimeout(async () => {
+      try {
+        const response = await requestAiHelp(openingContext, controller.signal);
+        if (active) {
+          setResult(response);
+          setStatus(response.source);
+        }
+      } catch {
+        if (active) setStatus("fallback");
+      } finally {
+        clearTimeout(timeout);
+      }
+    }, 0);
+    return () => {
+      active = false;
+      clearTimeout(start);
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [openingContext]);
 
   return (
     <div className="kiosk-help-ai">
-      <p className="kiosk-help-screen-name">현재 화면: {context.screenTitle}</p>
-
-      <p>{fallbackText}</p>
-
-      <p className="kiosk-help-note">
-        진행이 어려우면 아래 ‘직원 호출’을 이용해 주세요.
-      </p>
+      {status === "loading" && <p className="kiosk-help-note">맞춤 안내를 준비하고 있어요.</p>}
+      <p>{result?.message ?? fallbackText}</p>
+      {result && <ol>{result.steps.map(step => <li key={step.actionId}>{step.text}</li>)}</ol>}
     </div>
   );
 }

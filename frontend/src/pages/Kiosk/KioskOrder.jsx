@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../apiBase";
 import "./KioskOrder.css";
 import { KIOSK_SCREEN_IDS } from "../../features/hesitation/kioskHesitationConfig";
 import { emitKioskHesitation } from "../../features/hesitation/kioskHesitationEvents";
@@ -57,7 +58,7 @@ function KioskOrder({
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("http://localhost:8080/api/menus/category/BURGER", {
+    fetch(`${API_BASE_URL}/api/menus/category/BURGER`, {
       signal: controller.signal,
     })
       .then((response) => {

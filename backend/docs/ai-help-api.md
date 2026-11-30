@@ -1,7 +1,10 @@
 # AI 도움 API: 사이드 선택 첫 연결
 
 `POST /api/ai/help` — 현재 지원 화면은 `KIOSK_SIDE` 하나다.
-Spring Boot가 Ollama `/api/chat`에 요청한다. 프론트 UI는 아직 변경하지 않았다.
+사이드 선택 화면에서 3단계 도움을 열면 프론트가 이 API를 호출하고 Spring Boot가 Ollama `/api/chat`에 요청한다.
+수동 확인은 버거 세트의 사이드 선택 화면에서 ‘화면 도움 받기’를 누르고 ‘더 자세히 보기’로 3단계까지 진행한다.
+개발자 도구의 Network에서 `POST /api/ai/help`와 응답의 `source`를 확인한다.
+프론트의 백엔드 주소는 `VITE_API_BASE_URL`이며 기본값은 `http://localhost:8080`이다.
 Ollama 0.11.10에서 사용 가능한 chat / structured outputs / think=false 방식으로 요청한다.
 실제 연구실 모델 품질·응답속도는 서버에서 별도로 확인해야 한다.
 
@@ -87,9 +90,8 @@ context의 두 항목은 필수 boolean이다. `recentSignals`는 생략 가능�
   잘못된 출력 `invalid_response`, 다른 요청 실행 중 `busy`, AI 비활성 `disabled`, 중단 `interrupted`는
   HTTP 200 + `source=fallback` + 상태에 맞는 고정 안내로 반환한다.
 - 앱 인스턴스당 AI 추론은 1개만 실행한다. 처리 중 추가 요청은 즉시 고정 안내로 대체한다.
-- requestId는 중복 요청 캐시 키가 아니다. 프론트 연결 시 같은 상황에서 호출을 반복하지 않게 해야 한다.
-- 프론트는 향후 requestId·screenVisitId·대상 및 현재 선택 상태가 같은 응답만 표시해야 한다.
-  화면 변경·도움 닫기·선택 변경 시 취소와 늦은 응답 무시 처리는 프론트 연결 단계에서 구현한다.
+- 프론트는 도움창을 열 때의 신호를 한 번 전송하고 응답의 요청·세션·화면 방문·대상 ID를 확인한다.
+  화면 이동·도움 닫기·선택 변경 시 이전 패널의 요청을 취소한다. 통신 실패 시 해당 화면의 기본 안내를 표시한다.
 - 서버 로그에 requestId·source·reason·elapsedMs·model·promptVersion만 기록한다.
   프롬프트나 입력값은 기록하지 않는다. 이번 작업은 AI 호출 이력을 DB에 별도 저장하지 않는다.
 - 로컬 개발용 기존 API와 같은 인증 범위다. 외부 공개 설정은 이 작업에 포함하지 않는다.

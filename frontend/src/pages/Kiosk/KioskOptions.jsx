@@ -3,6 +3,8 @@ import { orderSteps } from "./orderOptions";
 import "./KioskOptions.css";
 import { KIOSK_SCREEN_IDS } from "../../features/hesitation/kioskHesitationConfig";
 import { emitKioskHesitation } from "../../features/hesitation/kioskHesitationEvents";
+import useHesitation from "../../features/hesitation/useHesitation";
+import { API_BASE_URL } from "../../apiBase";
 
 function ProductCard({ option, selected, onSelect, screenId }) {
   const soldOut = option.stockQuantity === 0;
@@ -78,6 +80,7 @@ export default function KioskOptions({
   // frame 2 = 사이드
   // frame 3 = 음료
   const isSideStep = frame === 2;
+  const { openHelp } = useHesitation();
   const screenId = isSideStep ? KIOSK_SCREEN_IDS.SIDE : KIOSK_SCREEN_IDS.DRINK;
   const selectionTargetId = isSideStep ? "side-options" : "drink-options";
   const progressTargetId = isSideStep ? "side-next" : "drink-next";
@@ -112,7 +115,7 @@ export default function KioskOptions({
     setError("");
 
     const controller = new AbortController();
-    fetch(`http://localhost:8080/api/menus/category/${category}`, {
+    fetch(`${API_BASE_URL}/api/menus/category/${category}`, {
       signal: controller.signal,
     })
       .then((response) => {
@@ -227,6 +230,10 @@ export default function KioskOptions({
           </button>
 
           <div className="order-navigation">
+            {isSideStep && (
+              <button type="button" className="order-navigation-button" data-hesitation-ignore
+                disabled={loading || Boolean(error)} onClick={openHelp}>화면 도움 받기</button>
+            )}
             {!isEditing && (
               <button
                 className="order-navigation-button"
