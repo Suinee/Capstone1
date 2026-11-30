@@ -70,7 +70,7 @@ for (const service of ['kiosk', 'public-service']) {
       item.engine.enterScreen('next',{ready:true});
       assert.equal(item.help.status,'hidden');
       assert.ok(item.engine.getLogs().some(log => log.type === 'judgment'));
-      assert.ok(item.engine.getLogs().some(log => log.type === 'behavior'));
+      assert.ok(item.engine.getLogs().every(log => log.type !== 'behavior' || log.event.type === 'task_attempt_snapshot'));
       assert.ok(item.engine.getLogs().every(log => JSON.stringify(log.experiment) === JSON.stringify(item.experiment)));
       item.stop();
     }

@@ -1,3 +1,5 @@
+import { shouldRetainLog } from "./logRetention.js";
+
 const API_BASE_URL = (
   import.meta.env?.VITE_API_BASE_URL ?? "http://localhost:8080"
 ).replace(/\/$/, "");
@@ -35,7 +37,11 @@ function getQueue() {
       throw new Error("대기열 형식 오류");
     }
 
-    pending = saved;
+    pending = saved.filter(shouldRetainLog);
+    if (pending.length !== saved.length) {
+      if (pending.length) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(pending));
+      else sessionStorage.removeItem(STORAGE_KEY);
+    }
   } catch (error) {
     warnStorage(error);
     pending = [];
@@ -94,6 +100,7 @@ export async function postHesitationLogs(
     }
 
     const result = await response.json();
+    const discarded = result.discarded ?? 0;
 
     // 저장된 개수와 중복으로 처리된 개수를 모두 확인합니다.
     if (
@@ -102,7 +109,8 @@ export async function postHesitationLogs(
       !Number.isInteger(result.duplicates) ||
       result.inserted < 0 ||
       result.duplicates < 0 ||
-      result.inserted + result.duplicates !== result.received
+      !Number.isInteger(discarded) || discarded < 0 ||
+      result.inserted + result.duplicates + discarded !== result.received
     ) {
       throw new Error(
         "로그 저장 응답 형식이 올바르지 않습니다.",
@@ -161,7 +169,7 @@ export function createLogUploader(
       index < logs.length;
       index++
     ) {
-      queue.push(logs[index]);
+      if (shouldRetainLog(logs[index])) queue.push(logs[index]);
     }
 
     capturedCount = logs.length;

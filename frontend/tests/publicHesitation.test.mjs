@@ -36,12 +36,13 @@ test('repeated clicks score once; normal distinct choices do not count as repeat
 });
 test('independent invalid submissions count; duplicate validation in one attempt does not', t => {
   const { engine, advance } = setup(t);
-  engine.recordError('resident-sido','required','try-1');
-  engine.recordError('resident-sido','required','try-1');
+  assert.ok(engine.recordError('resident-sido','required','try-1'));
+  assert.equal(engine.recordError('resident-sido','required','try-1'),null);
   advance(250); assert.equal(engine.getSnapshot().score,0);
   engine.recordError('resident-sido','required','try-2');
   advance(250); assert.equal(engine.getSnapshot().score,2);
-  assert.equal(engine.getLogs().filter(x=>x.event?.type==='validation_error').length,2);
+  assert.equal(engine.getLogs().filter(x=>x.event?.type==='validation_error').length,0);
+  assert.equal(engine.getSnapshot().lastSignals.find(s=>s.ruleId==='repeatedError').evidence.length,2);
 });
 test('pause followed by two input revisions is detected without input values', t => {
   const { engine, advance } = setup(t,'public:moving:2');
@@ -70,6 +71,7 @@ test('moving wizard A-B-A-B-A detects navigation loops in one session', t => {
 });
 test('submission waits and hidden tabs exclude elapsed time; failure resumes; success stops', t => {
   const { engine, advance } = setup(t);
+  const lifecycle = t.mock.method(engine, 'recordLifecycleEvent');
   advance(1000);
   engine.setPaused('documentHidden',true); advance(60000);
   engine.setPaused('documentHidden',false);
@@ -83,16 +85,17 @@ test('submission waits and hidden tabs exclude elapsed time; failure resumes; su
   success({requestId:'request-1'});
   assert.equal(engine.getSnapshot().measuring,false);
   assert.equal(engine.getSnapshot().task.phase,'done');
-  assert.ok(engine.getLogs().some(x=>x.event?.requestId==='request-1'));
+  assert.ok(lifecycle.mock.calls.some(x=>x.arguments[0]?.requestId==='request-1'));
 });
 test('late submission response cannot stop or add outcome to the next screen', t => {
   const { engine, appSession } = setup(t);
+  const lifecycle = t.mock.method(engine, 'recordLifecycleEvent');
   const finish = beginPublicSubmission(actions(engine),'resident-registration');
   engine.enterScreen('public:tax:apply',publicScreenTask('public:tax:apply',appSession));
   engine.setPaused('publicSubmission',false);
   finish({requestId:'old-request'});
   assert.equal(engine.getSnapshot().measuring,true);
-  assert.equal(engine.getLogs().some(x=>x.event?.requestId==='old-request'),false);
+  assert.equal(lifecycle.mock.calls.some(x=>x.arguments[0]?.requestId==='old-request'),false);
 });
 test('new family application gets a fresh visit after completion', t => {
   const { engine, appSession } = setup(t,'public:family:apply');
@@ -104,10 +107,11 @@ test('new family application gets a fresh visit after completion', t => {
 });
 test('successful response in a hidden tab is recorded without resuming measurement', t => {
   const { engine, advance } = setup(t);
+  const lifecycle = t.mock.method(engine, 'recordLifecycleEvent');
   const finish = beginPublicSubmission(actions(engine),'resident-registration');
   engine.setPaused('documentHidden',true);advance(5000);
   finish({requestId:'hidden-response'});
   assert.equal(engine.getSnapshot().measuring,false);
   assert.equal(engine.getSnapshot().activeTime,0);
-  assert.ok(engine.getLogs().some(x=>x.event?.requestId==='hidden-response'));
+  assert.ok(lifecycle.mock.calls.some(x=>x.arguments[0]?.requestId==='hidden-response'));
 });

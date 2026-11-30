@@ -24,7 +24,7 @@ public class HesitationLogService {
         this.mapper = mapper;
     }
 
-    public record BatchResult(int received, int inserted, int duplicates) {}
+    public record BatchResult(int received, int inserted, int duplicates, int discarded) {}
     public record LogPage(String sessionId, List<JsonNode> logs,
                           boolean hasMore, Long nextAfterSequence) {}
     public record ValidatedLog(String logId, String sessionId, long sequence,
@@ -39,7 +39,9 @@ public class HesitationLogService {
         }
         List<ValidatedLog> validated = logs.stream().map(this::validate).toList();
         int inserted = 0;
+        int discarded = 0;
         for (ValidatedLog log : validated) {
+            if (!shouldRetain(log.payload())) { discarded++; continue; }
             int count = repository.insert(log);
             if (count == 0 && !mapper.readTree(repository.findPayload(log.logId())).equals(log.payload())) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -47,7 +49,14 @@ public class HesitationLogService {
             }
             inserted += count;
         }
-        return new BatchResult(logs.size(), inserted, logs.size() - inserted);
+        return new BatchResult(logs.size(), inserted, logs.size() - inserted - discarded, discarded);
+    }
+
+    private static boolean shouldRetain(JsonNode log) {
+        String type = log.path("type").asText();
+        return (type.equals("judgment") && log.path("signals").isArray() && !log.path("signals").isEmpty())
+            || type.equals("help")
+            || (type.equals("behavior") && log.path("event").path("type").asText().equals("task_attempt_snapshot"));
     }
 
     @Transactional(readOnly = true)
