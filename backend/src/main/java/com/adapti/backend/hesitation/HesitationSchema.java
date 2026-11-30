@@ -9,7 +9,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class HesitationSchema {
     public HesitationSchema(DataSource dataSource) {
-        new ResourceDatabasePopulator(new ClassPathResource("db/hesitation.sql"))
+        new ResourceDatabasePopulator(new ClassPathResource("db/hesitation.sql"),
+                new ClassPathResource("db/hesitation-retention.sql"))
                 .execute(dataSource);
     }
 }

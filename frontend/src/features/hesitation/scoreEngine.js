@@ -8,6 +8,7 @@ import {
 import { evaluateRules } from "./rules.js";
 import { normalizeExperiment } from "../experiment/experimentSession.js";
 import { createTaskAttemptTracker } from "../experiment/taskAttempt.js";
+import { shouldRetainLog } from "./logRetention.js";
 
 export function createScoreEngine({
   config: overrides = {},
@@ -109,8 +110,8 @@ export function createScoreEngine({
       ...(experiment ? { experiment } : {}),
     };
 
-    logs.push(entry);
     attempts.consume(entry);
+    if (shouldRetainLog(entry)) logs.push(entry);
     return entry;
   }
 
@@ -176,10 +177,7 @@ export function createScoreEngine({
     ensureAttempt();
     saveAttempt(attempts.snapshot(activeTime));
 
-    const retentionMs = Math.max(
-      config.windowMs,
-      config.navigationWindowMs,
-    );
+    const retentionMs = Math.max(config.windowMs, config.clickWindowMs, config.targetRecentMs);
 
     events = events.filter(
       (event) => event.time >= now - retentionMs,
@@ -188,6 +186,14 @@ export function createScoreEngine({
     navigation = navigation.filter(
       (event) => event.time >= now - config.navigationWindowMs,
     );
+
+    // 만료된 원시 행동의 중복 판정용 ID도 함께 해제한다.
+    const liveEvents = new Set(events.map(event => event.id));
+    for (const used of consumed.values()) {
+      for (const id of used) if (!liveEvents.has(id)) used.delete(id);
+    }
+    const liveNavigation = new Set(navigation.map(event => event.id));
+    for (const id of navigationConsumed) if (!liveNavigation.has(id)) navigationConsumed.delete(id);
 
     const result = evaluate({
       events,
@@ -302,6 +308,8 @@ export function createScoreEngine({
     writeLog("judgment", {
       groupId: group.id,
       signals: accepted,
+      // 원시 이벤트를 영구 저장하지 않아도 판정 시점의 지표를 확인할 수 있다.
+      metrics: structuredClone(metrics),
       addedScore,
       score,
       navigationScore,

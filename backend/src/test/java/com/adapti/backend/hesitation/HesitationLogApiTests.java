@@ -30,11 +30,38 @@ class HesitationLogApiTests {
     @Value("${local.server.port}") int port;
     private final HttpClient client = HttpClient.newHttpClient();
     private final JsonMapper mapper = new JsonMapper();
+    @org.springframework.beans.factory.annotation.Autowired javax.sql.DataSource dataSource;
+
+    @Test void keepsJudgmentsAndResultsButDiscardsNonHesitationLogsIncludingLegacyRows() throws Exception {
+        String session = UUID.randomUUID().toString();
+        String judgment = log(session, 1).replace("\"type\":\"help\"", "\"type\":\"judgment\"")
+            .replace("\"paused\":true", "\"paused\":true,\"signals\":[{\"ruleId\":\"repeatedClick\"}],\"addedScore\":0");
+        String raw = log(session, 2).replace("\"type\":\"help\"", "\"type\":\"behavior\"")
+            .replace("\"paused\":true", "\"paused\":true,\"event\":{\"type\":\"pointer_move\"}");
+        String empty = judgment.replace(":log:1", ":log:3").replace("[{\"ruleId\":\"repeatedClick\"}]", "[]");
+        String snapshot = raw.replace(":log:2", ":log:4").replace("pointer_move", "task_attempt_snapshot");
+        String state = log(session, 5).replace("\"type\":\"help\"", "\"type\":\"measurement_state\"");
+        var result = json(post("[" + String.join(",", judgment, raw, empty, snapshot, state) + "]"));
+        assertEquals(2, result.get("inserted").intValue());
+        assertEquals(3, result.get("discarded").intValue());
+        assertEquals(0, result.get("duplicates").intValue());
+        var jdbc = new org.springframework.jdbc.core.JdbcTemplate(dataSource);
+        // 구버전 DB의 원시 기록을 재현하고 실제 시작 시 정리 스크립트를 두 번 실행한다.
+        jdbc.update("""
+            INSERT INTO hesitation_log VALUES (?, ?, 2, NULL, NULL, 'behavior', 0, 0, 'test', ?, 0)
+            """, session + ":log:2", session, raw);
+        for (int i = 0; i < 2; i++) new org.springframework.jdbc.datasource.init.ResourceDatabasePopulator(
+            new org.springframework.core.io.ClassPathResource("db/hesitation-retention.sql")).execute(dataSource);
+        var saved = json(get(session, "")).get("logs");
+        assertEquals(2, saved.size());
+        assertEquals(mapper.readTree(judgment), saved.get(0));
+        assertEquals(mapper.readTree(snapshot), saved.get(1));
+    }
 
     private String log(String session, int sequence) {
         return """
                 {"logId":"%s:log:%d","sessionId":"%s","screenId":null,
-                 "screenVisitId":null,"type":"measurement_state","activeTime":0.5,
+                 "screenVisitId":null,"type":"help","activeTime":0.5,
                  "recordedAt":1793000000000,"ruleVersion":"initial-1.0",
                  "reason":"documentHidden","paused":true}
                 """.formatted(session, sequence, session);
@@ -79,7 +106,7 @@ class HesitationLogApiTests {
     @Test void taskResultsUseLatestSequenceAndSeparatePractice() throws Exception {
         String session = UUID.randomUUID().toString();
         String attempt = UUID.randomUUID().toString();
-        String start = log(session, 1).replace("measurement_state", "behavior")
+        String start = log(session, 1).replace("help", "behavior")
             .replace("\"paused\":true", """
               "paused":true,"experiment":{"mode":"baseline","dataset":"practice"},
               "event":{"type":"task_attempt_snapshot","attempt":{"attemptId":"%s",
@@ -101,7 +128,7 @@ class HesitationLogApiTests {
         String session = UUID.randomUUID().toString();
         var entries = new java.util.ArrayList<String>();
         for (int i = 0; i < 38; i++) {
-            String entry = log(session, i + 1).replace("measurement_state", "behavior")
+            String entry = log(session, i + 1).replace("help", "behavior")
                 .replace("\"paused\":true", """
                   "paused":true,"experiment":{"mode":"%s","dataset":"%s"},
                   "event":{"type":"task_attempt_snapshot","attempt":{"attemptId":"%s",
@@ -164,16 +191,16 @@ class HesitationLogApiTests {
         assertFalse(next.get("hasMore").booleanValue());
         assertTrue(next.get("nextAfterSequence").isNull());
     }
-    @Test void rejectsInvalidIdsAndPreservesNestedBehavior() throws Exception {
+    @Test void rejectsInvalidIdsAndDiscardsRawBehavior() throws Exception {
         String session = UUID.randomUUID().toString();
         String entry = log(session, 1);
         assertEquals(400, post("[" + entry.replace(session + ":log:1", session + ":log:01") + "]").statusCode());
-        assertEquals(400, post("[" + entry.replace("measurement_state", "unknown") + "]").statusCode());
-        String behavior = entry.replace("measurement_state", "behavior")
+        assertEquals(400, post("[" + entry.replace("help", "unknown") + "]").statusCode());
+        String behavior = entry.replace("help", "behavior")
                 .replace("\"screenId\":null", "\"screenId\":\"KIOSK_SIDE\"")
                 .replace("\"screenVisitId\":null", "\"screenVisitId\":\"" + UUID.randomUUID() + "\"")
                 .replace("\"reason\":\"documentHidden\"", "\"event\":{\"type\":\"click\",\"targetId\":\"side-next\"}");
         assertEquals(200, post("[" + behavior + "]").statusCode());
-        assertEquals(mapper.readTree(behavior), json(get(session, "")).get("logs").get(0));
+        assertEquals(1, json(post("[" + behavior + "]")).get("discarded").intValue()); assertEquals(0, json(get(session, "")).get("logs").size());
     }
 }
