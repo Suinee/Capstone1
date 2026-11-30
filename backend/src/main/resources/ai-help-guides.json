@@ -1,0 +1,800 @@
+{
+  "screens": {
+    "KIOSK_MENU": [
+      "choose-menu",
+      "choose-menu-burger",
+      "choose-category",
+      "edit-cart",
+      "remove-cart",
+      "checkout",
+      "KIOSK_MENU"
+    ],
+    "KIOSK_ORDER_TYPE": [
+      "choose-type",
+      "confirm-edit",
+      "back",
+      "KIOSK_ORDER_TYPE"
+    ],
+    "KIOSK_SET_SIZE": [
+      "choose-size",
+      "confirm-edit",
+      "back",
+      "KIOSK_SET_SIZE"
+    ],
+    "KIOSK_SIDE": [
+      "choose-side",
+      "next",
+      "confirm-edit",
+      "nutrition",
+      "back",
+      "home",
+      "KIOSK_SIDE"
+    ],
+    "KIOSK_DRINK": [
+      "choose-drink",
+      "next",
+      "confirm-edit",
+      "nutrition",
+      "back",
+      "home",
+      "KIOSK_DRINK"
+    ],
+    "KIOSK_REVIEW": [
+      "edit-order-type",
+      "edit-main-option",
+      "edit-side",
+      "edit-drink",
+      "add-cart",
+      "save-cart",
+      "nutrition",
+      "back",
+      "home",
+      "KIOSK_REVIEW"
+    ],
+    "KIOSK_PAYMENT_METHOD": [
+      "choose-payment",
+      "back",
+      "KIOSK_PAYMENT_METHOD"
+    ],
+    "public:resident:apply": [
+      "public-resident-service",
+      "public-resident-sido",
+      "public-resident-sigungu",
+      "public-resident-issue",
+      "public-resident-fields",
+      "public-receive",
+      "public-submit",
+      "public-back",
+      "public-screen"
+    ],
+    "public:family:apply": [
+      "public-family-target",
+      "public-family-cert",
+      "public-family-proof",
+      "public-disclosure",
+      "public-family-reason",
+      "public-receive",
+      "public-submit",
+      "public-back",
+      "public-screen"
+    ],
+    "public:tax:apply": [
+      "public-tax-purpose",
+      "public-receive",
+      "public-disclosure",
+      "public-submit",
+      "public-back",
+      "public-screen"
+    ],
+    "public:moving:1": [
+      "public-moving-agreement",
+      "public-next",
+      "public-back",
+      "public-screen"
+    ],
+    "public:moving:2": [
+      "public-moving-phone",
+      "public-moving-reason",
+      "public-next",
+      "public-back",
+      "public-screen"
+    ],
+    "public:moving:3": [
+      "public-moving-previous-sido",
+      "public-moving-previous-sigungu",
+      "public-moving-lookup",
+      "public-moving-movers",
+      "public-moving-consent",
+      "public-moving-extra-consent",
+      "public-next",
+      "public-back",
+      "public-screen"
+    ],
+    "public:moving:4": [
+      "public-moving-address",
+      "public-moving-building",
+      "public-moving-household",
+      "public-moving-extra-service",
+      "public-submit",
+      "public-back",
+      "public-screen"
+    ],
+    "finance:home": [
+      "finance-home"
+    ],
+    "finance:accounts": [
+      "finance-accounts"
+    ],
+    "finance:checking": [
+      "finance-checking"
+    ],
+    "finance:savings": [
+      "finance-savings"
+    ],
+    "finance:select": [
+      "finance-select"
+    ],
+    "finance:manual": [
+      "finance-manual:bank",
+      "finance-manual:number",
+      "finance-manual:next"
+    ],
+    "finance:bank": [
+      "finance-bank"
+    ],
+    "finance:confirm": [
+      "finance-confirm"
+    ],
+    "finance:amount": [
+      "finance-amount:choose",
+      "finance-amount:next"
+    ],
+    "finance:review": [
+      "finance-review"
+    ],
+    "finance:transferComplete": [
+      "finance-transferComplete"
+    ],
+    "finance:card": [
+      "finance-card"
+    ],
+    "finance:usage": [
+      "finance-usage"
+    ],
+    "finance:limit": [
+      "finance-limit"
+    ],
+    "finance:lock": [
+      "finance-lock"
+    ],
+    "finance:unlock": [
+      "finance-unlock"
+    ],
+    "finance:loan": [
+      "finance-loan"
+    ],
+    "finance:loanDetail": [
+      "finance-loanDetail"
+    ],
+    "finance:schedule": [
+      "finance-schedule:upcoming",
+      "finance-schedule:history"
+    ],
+    "app:home": [
+      "app:home"
+    ],
+    "app:experiment": [
+      "app:experiment"
+    ],
+    "app:admin": [
+      "app:admin"
+    ],
+    "public:home": [
+      "public:home"
+    ],
+    "public:history": [
+      "public:history"
+    ],
+    "public:resident:detail": [
+      "public:resident:detail"
+    ],
+    "public:tax:detail": [
+      "public:tax:detail"
+    ],
+    "public:moving:0": [
+      "public:moving:0"
+    ],
+    "public:moving:5": [
+      "public:moving:5"
+    ],
+    "public:receipt": [
+      "public:receipt"
+    ],
+    "kiosk:payment-status": [
+      "kiosk:payment-status"
+    ]
+  },
+  "guides": {
+    "choose-menu": {
+      "title": "메뉴 선택",
+      "steps": [
+        "사이드·음료 카드를 누르면 해당 메뉴 1개가 바로 주문서에 담깁니다. 주문서에서 수정하거나 삭제할 수 있어요."
+      ]
+    },
+    "choose-menu-burger": {
+      "title": "메뉴 선택",
+      "steps": [
+        "원하는 버거 카드를 누르면 단품·세트의 가격과 구성을 확인할 수 있어요. 사이드와 음료도 원하면 세트를 선택하세요."
+      ]
+    },
+    "choose-category": {
+      "title": "카테고리 선택",
+      "steps": [
+        "버거·사이드·음료 중 원하는 종류를 누르면 해당 메뉴 목록이 표시됩니다."
+      ]
+    },
+    "edit-cart": {
+      "title": "주문 수정",
+      "steps": [
+        "주문서의 항목을 누르면 구성과 수량을 수정할 수 있어요. 마지막에 ‘수정 완료’를 눌러 주세요."
+      ]
+    },
+    "remove-cart": {
+      "title": "주문 삭제",
+      "steps": [
+        "강조된 ×를 누르면 해당 항목이 주문서에서 제거됩니다."
+      ]
+    },
+    "checkout": {
+      "title": "결제 진행",
+      "steps": [
+        "주문 항목과 합계 금액을 확인한 뒤 ‘결제하기’를 눌러 결제 방법을 선택하세요."
+      ]
+    },
+    "KIOSK_MENU": {
+      "title": "메뉴 선택",
+      "steps": [
+        "왼쪽에서 버거·사이드·음료 중 하나를 고른 뒤 메뉴를 눌러 주세요. 주문서에 담은 메뉴는 ‘결제하기’로 주문할 수 있습니다."
+      ]
+    },
+    "choose-type": {
+      "title": "주문 구성 선택",
+      "steps": [
+        "버거만 원하면 ‘단품 선택’, 사이드와 음료도 원하면 ‘세트 선택’을 누르세요."
+      ]
+    },
+    "confirm-edit": {
+      "title": "수정 확정",
+      "steps": [
+        "강조된 ‘수정하기’를 누르면 선택한 구성으로 바뀝니다. 장바구니 주문을 수정 중이라면 주문 확인 화면의 ‘수정 완료’까지 눌러 주세요."
+      ]
+    },
+    "back": {
+      "title": "이전 화면",
+      "steps": [
+        "버튼에 표시된 이전 또는 취소 동작으로 돌아가 선택을 다시 확인할 수 있어요."
+      ]
+    },
+    "KIOSK_ORDER_TYPE": {
+      "title": "단품 또는 세트 선택",
+      "steps": [
+        "버거만 주문하려면 ‘단품 선택’, 사이드와 음료도 함께 주문하려면 ‘세트 선택’을 눌러 주세요. 수정 중이라면 선택 후 ‘수정하기’를 눌러 주세요."
+      ]
+    },
+    "choose-size": {
+      "title": "주문 구성 선택",
+      "steps": [
+        "표시된 메뉴 이름과 가격을 확인한 뒤 원하는 세트 크기를 누르세요."
+      ]
+    },
+    "KIOSK_SET_SIZE": {
+      "title": "세트 크기 선택",
+      "steps": [
+        "메뉴 이름과 가격을 확인한 뒤 원하는 세트 카드를 눌러 주세요. 수정 중이라면 선택 후 ‘수정하기’를 눌러 주세요."
+      ]
+    },
+    "choose-side": {
+      "title": "사이드 선택",
+      "steps": [
+        "메뉴와 표시된 추가금을 확인한 뒤 선택하세요. 선택 표시를 확인하고 ‘다음’를 눌러 주세요."
+      ]
+    },
+    "next": {
+      "title": "다음 단계",
+      "steps": [
+        "선택된 항목을 확인한 뒤 강조된 ‘다음’을 눌러 다음 단계로 진행하세요."
+      ]
+    },
+    "nutrition": {
+      "title": "영양정보",
+      "steps": [
+        "열량과 영양성분을 확인한 후 안내창의 ‘닫기’를 누르면 주문을 계속할 수 있어요."
+      ]
+    },
+    "home": {
+      "title": "처음으로",
+      "steps": [
+        "‘처음으로’를 누르면 현재 장바구니가 비워지고 메인 화면으로 이동합니다."
+      ]
+    },
+    "KIOSK_SIDE": {
+      "title": "사이드 선택",
+      "steps": [
+        "추가금을 확인한 뒤 원하는 메뉴를 눌러 주세요. 선택 표시를 확인하고 ‘다음’ 또는 ‘수정하기’를 눌러 주세요."
+      ]
+    },
+    "choose-drink": {
+      "title": "음료 선택",
+      "steps": [
+        "메뉴와 표시된 추가금을 확인한 뒤 선택하세요. 선택 표시를 확인하고 ‘다음’를 눌러 주세요."
+      ]
+    },
+    "KIOSK_DRINK": {
+      "title": "음료 선택",
+      "steps": [
+        "추가금을 확인한 뒤 원하는 음료를 눌러 주세요. 선택 표시를 확인하고 ‘다음’ 또는 ‘수정하기’를 눌러 주세요."
+      ]
+    },
+    "edit-order-type": {
+      "title": "메뉴 구성 변경",
+      "steps": [
+        "강조된 ‘변경’을 누르고 같은 버거의 단품 또는 세트를 다시 선택하세요. 세트라면 크기도 선택한 뒤 ‘수정하기’를 눌러 주세요."
+      ]
+    },
+    "edit-main-option": {
+      "title": "메뉴 변경",
+      "steps": [
+        "강조된 ‘변경’을 누르면 같은 카테고리의 다른 메뉴를 고를 수 있어요. 선택 후 ‘수정하기’를 눌러 주세요."
+      ]
+    },
+    "edit-side": {
+      "title": "사이드 변경",
+      "steps": [
+        "사이드 아래의 ‘변경’을 누른 뒤 원하는 항목과 추가금을 확인하고 ‘수정하기’를 눌러 주세요."
+      ]
+    },
+    "edit-drink": {
+      "title": "음료 변경",
+      "steps": [
+        "음료 아래의 ‘변경’을 누른 뒤 원하는 음료와 추가금을 확인하고 ‘수정하기’를 눌러 주세요."
+      ]
+    },
+    "add-cart": {
+      "title": "장바구니 추가",
+      "steps": [
+        "메뉴와 수량이 맞으면 ‘메뉴 추가’를 누르세요. 주문서에 담긴 뒤 메뉴 선택 화면에서 ‘결제하기’로 진행할 수 있어요."
+      ]
+    },
+    "save-cart": {
+      "title": "장바구니 수정",
+      "steps": [
+        "구성과 수량을 확인하고 ‘수정 완료’를 누르면 기존 장바구니 주문에 반영됩니다."
+      ]
+    },
+    "KIOSK_REVIEW": {
+      "title": "주문 확인",
+      "steps": [
+        "구성은 ‘변경’, 수량은 ‘+’와 ‘−’로 바꿀 수 있습니다. 확인 후 ‘메뉴 추가’ 또는 ‘수정 완료’를 눌러 주세요."
+      ]
+    },
+    "choose-payment": {
+      "title": "결제 방법",
+      "steps": [
+        "간편결제·모바일 상품권·카드 중 하나를 누르면 모의 결제가 시작됩니다."
+      ]
+    },
+    "KIOSK_PAYMENT_METHOD": {
+      "title": "결제 방법 선택",
+      "steps": [
+        "간편결제·모바일 상품권·카드 중 하나를 누르면 모의 결제가 진행됩니다. 주문을 다시 확인하려면 ‘이전단계’를 눌러 주세요."
+      ]
+    },
+    "public-resident-service": {
+      "title": "발급할 문서 선택",
+      "steps": [
+        "상단의 문서 종류 버튼을 확인하세요.",
+        "과제에서 요청한 문서를 누르세요."
+      ]
+    },
+    "public-resident-sido": {
+      "title": "시도 선택",
+      "steps": [
+        "시도 선택 상자를 여세요.",
+        "목록에서 체험할 시도를 선택하세요."
+      ]
+    },
+    "public-resident-sigungu": {
+      "title": "시군구 선택",
+      "steps": [
+        "시도가 선택됐는지 확인하세요.",
+        "시군구 선택 상자를 여세요."
+      ]
+    },
+    "public-resident-issue": {
+      "title": "발급형태 선택",
+      "steps": [
+        "전체 발급과 선택 발급의 안내를 읽으세요.",
+        "과제에 맞는 발급형태를 선택하세요."
+      ]
+    },
+    "public-resident-fields": {
+      "title": "표시할 항목 선택",
+      "steps": [
+        "선택 발급 아래의 체크박스를 확인하세요.",
+        "과제에서 요청한 표시 항목을 하나 이상 체크하세요."
+      ]
+    },
+    "public-receive": {
+      "title": "수령 방법 선택",
+      "steps": [
+        "수령 방법의 선택지를 읽으세요.",
+        "과제에 맞는 항목을 누르고 선택 표시를 확인하세요."
+      ]
+    },
+    "public-submit": {
+      "title": "신청 내용 확인",
+      "steps": [
+        "필수 항목과 선택한 내용을 확인하세요.",
+        "신청하기 버튼을 한 번 누르세요."
+      ]
+    },
+    "public-back": {
+      "title": "이동 버튼 확인",
+      "steps": [
+        "버튼에 적힌 이동 방향을 확인하세요.",
+        "계속 신청하려면 현재 화면의 필수 항목을 완료하세요."
+      ]
+    },
+    "public-screen": {
+      "title": "화면 이용 안내",
+      "steps": [
+        "화면 제목과 안내를 확인하세요.",
+        "필수 표시가 있는 입력칸과 선택 항목을 확인하세요."
+      ]
+    },
+    "public-family-target": {
+      "title": "발급 대상자 선택",
+      "steps": [
+        "발급 대상자 항목을 확인하세요.",
+        "본인 또는 가족을 선택하세요."
+      ]
+    },
+    "public-family-cert": {
+      "title": "증명서 종류 선택",
+      "steps": [
+        "증명서 종류의 선택지를 확인하세요.",
+        "과제에서 요청한 종류를 선택하세요."
+      ]
+    },
+    "public-family-proof": {
+      "title": "증명서 유형 선택",
+      "steps": [
+        "현재 선택한 증명서 종류를 확인하세요.",
+        "표시된 유형 중 과제에 맞는 항목을 선택하세요."
+      ]
+    },
+    "public-disclosure": {
+      "title": "공개 여부 선택",
+      "steps": [
+        "공개 여부 항목의 선택지를 확인하세요.",
+        "요청한 범위와 일치하는 항목을 선택하세요."
+      ]
+    },
+    "public-family-reason": {
+      "title": "신청사유 선택",
+      "steps": [
+        "신청사유의 선택지를 읽으세요.",
+        "과제에 맞는 항목을 선택하세요."
+      ]
+    },
+    "public-tax-purpose": {
+      "title": "사용목적 선택",
+      "steps": [
+        "사용목적의 두 선택지를 확인하세요.",
+        "과제에 맞는 목적을 선택하세요."
+      ]
+    },
+    "public-moving-agreement": {
+      "title": "유의사항 확인",
+      "steps": [
+        "유의사항을 천천히 읽으세요.",
+        "아래의 유의사항 확인 체크박스를 누르세요."
+      ]
+    },
+    "public-next": {
+      "title": "다음 단계로 이동",
+      "steps": [
+        "현재 단계의 입력과 선택을 확인하세요.",
+        "다음으로 버튼을 누르세요."
+      ]
+    },
+    "public-moving-phone": {
+      "title": "체험용 연락처 입력",
+      "steps": [
+        "예시로 앞자리에 010을 입력하세요.",
+        "가운데와 끝자리에 각각 숫자 4자리를 입력하세요."
+      ]
+    },
+    "public-moving-reason": {
+      "title": "전입사유 선택",
+      "steps": [
+        "전입사유 목록에서 과제에 맞는 항목을 선택하세요.",
+        "기타를 선택했다면 체험용 사유를 입력하세요."
+      ]
+    },
+    "public-moving-previous-sido": {
+      "title": "이전 주소의 시도 선택",
+      "steps": [
+        "시도 선택 상자에서 경상북도를 선택하세요.",
+        "시군구에서 구미시를 선택하세요."
+      ]
+    },
+    "public-moving-previous-sigungu": {
+      "title": "이전 주소의 시군구 선택",
+      "steps": [
+        "체험하려면 시도를 경상북도로 선택하세요.",
+        "시군구에서 구미시를 선택하세요."
+      ]
+    },
+    "public-moving-lookup": {
+      "title": "이전 주소 조회",
+      "steps": [
+        "시도와 시군구가 선택됐는지 확인하세요.",
+        "주소조회 버튼을 누르세요. 체험 데이터는 경상북도 구미시에 있어요."
+      ]
+    },
+    "public-moving-movers": {
+      "title": "이사 가는 사람 선택",
+      "steps": [
+        "주소조회 결과의 세대원 목록을 확인하세요.",
+        "체험 과제에 맞는 사람의 왼쪽 체크박스를 누르세요."
+      ]
+    },
+    "public-moving-consent": {
+      "title": "정보 확인 동의 확인",
+      "steps": [
+        "행정정보 공동이용 안내 내용을 읽으세요.",
+        "체험을 계속하려면 동의함을 선택하세요. 원하지 않으면 취소할 수 있어요."
+      ]
+    },
+    "public-moving-extra-consent": {
+      "title": "사전 동의 확인",
+      "steps": [
+        "체크박스 옆 사전 동의 확인 문구를 읽으세요.",
+        "체험 과제에 따라 확인 항목을 체크하세요."
+      ]
+    },
+    "public-moving-address": {
+      "title": "현재 주소 선택",
+      "steps": [
+        "검색 버튼을 누르세요.",
+        "나타난 체험용 주소 중 하나를 선택하세요."
+      ]
+    },
+    "public-moving-building": {
+      "title": "건물·상세주소 입력",
+      "steps": [
+        "검색으로 기본 주소를 먼저 선택하세요.",
+        "과제에서 요청한 건물·상세주소 정보를 입력하세요."
+      ]
+    },
+    "public-moving-household": {
+      "title": "세대 구성 방법 선택",
+      "steps": [
+        "세대 구성 방법의 설명을 읽으세요.",
+        "체험 과제에 해당하는 항목을 선택하세요."
+      ]
+    },
+    "public-moving-extra-service": {
+      "title": "함께 신청할 서비스 확인",
+      "steps": [
+        "항목의 펼치기 버튼을 눌러 설명을 확인하세요.",
+        "과제에서 요청한 서비스가 있으면 체크하세요. 필요 없으면 비워둘 수 있어요."
+      ]
+    },
+    "finance-home": {
+      "title": "금융 업무",
+      "steps": [
+        "계좌조회·계좌이체·카드관리·대출조회 중 하나를 눌러 주세요."
+      ]
+    },
+    "finance-accounts": {
+      "title": "계좌조회",
+      "steps": [
+        "보유계좌 목록에서 거래내역을 확인할 계좌를 눌러 주세요."
+      ]
+    },
+    "finance-checking": {
+      "title": "입출금계좌 거래내역",
+      "steps": [
+        "이체하려면 ‘이 계좌에서 이체’를 눌러 주세요."
+      ]
+    },
+    "finance-savings": {
+      "title": "저축계좌 거래내역",
+      "steps": [
+        "다른 계좌를 보려면 ‘보유계좌로 돌아가기’를 눌러 주세요."
+      ]
+    },
+    "finance-select": {
+      "title": "계좌이체 · 받는 분",
+      "steps": [
+        "최근 보낸 계좌를 누르거나 ‘계좌번호 직접 입력’을 선택해 주세요."
+      ]
+    },
+    "finance-manual:bank": {
+      "title": "계좌번호 직접 입력",
+      "steps": [
+        "‘은행을 선택해 주세요’를 눌러 받는 은행을 골라 주세요."
+      ]
+    },
+    "finance-manual:number": {
+      "title": "계좌번호 직접 입력",
+      "steps": [
+        "계좌번호 입력칸에 받는 분의 계좌번호를 입력해 주세요."
+      ]
+    },
+    "finance-manual:next": {
+      "title": "계좌번호 직접 입력",
+      "steps": [
+        "입력한 은행과 계좌번호를 확인한 뒤 ‘다음’을 눌러 주세요."
+      ]
+    },
+    "finance-bank": {
+      "title": "은행 선택",
+      "steps": [
+        "은행 목록에서 ‘테스트은행’을 눌러 주세요."
+      ]
+    },
+    "finance-confirm": {
+      "title": "받는 계좌 확인",
+      "steps": [
+        "받는 분과 계좌가 맞으면 ‘다음’을 눌러 주세요."
+      ]
+    },
+    "finance-amount:choose": {
+      "title": "이체 금액",
+      "steps": [
+        "출금 계좌의 잔액 안에서 보낼 금액을 원 단위로 입력해 주세요."
+      ]
+    },
+    "finance-amount:next": {
+      "title": "이체 금액",
+      "steps": [
+        "표시된 금액을 확인한 뒤 ‘이체 내용 확인’을 눌러 주세요."
+      ]
+    },
+    "finance-review": {
+      "title": "이체 확인",
+      "steps": [
+        "이체 내용이 맞으면 ‘모의 이체하기’를 눌러 주세요."
+      ]
+    },
+    "finance-transferComplete": {
+      "title": "이체 완료",
+      "steps": [
+        "결과를 확인한 뒤 ‘금융서비스 홈으로’를 눌러 주세요."
+      ]
+    },
+    "finance-card": {
+      "title": "카드관리",
+      "steps": [
+        "‘이용내역’, ‘이용한도’, ‘카드 잠금’ 중 원하는 메뉴를 눌러 주세요."
+      ]
+    },
+    "finance-usage": {
+      "title": "카드 이용내역",
+      "steps": [
+        "이용내역을 확인한 뒤 ‘뒤로가기’를 눌러 카드관리로 돌아가세요."
+      ]
+    },
+    "finance-limit": {
+      "title": "카드 이용한도",
+      "steps": [
+        "이번 달 한도를 확인한 뒤 ‘뒤로가기’를 눌러 주세요."
+      ]
+    },
+    "finance-lock": {
+      "title": "카드 잠금",
+      "steps": [
+        "모의 잠금을 진행하려면 ‘카드 잠그기’를 눌러 주세요."
+      ]
+    },
+    "finance-unlock": {
+      "title": "잠금 완료",
+      "steps": [
+        "잠금을 풀려면 ‘카드 잠금 해제’를 눌러 주세요."
+      ]
+    },
+    "finance-loan": {
+      "title": "대출조회",
+      "steps": [
+        "이용 중인 대출 목록에서 상세 정보를 볼 대출을 눌러 주세요."
+      ]
+    },
+    "finance-loanDetail": {
+      "title": "대출 상세",
+      "steps": [
+        "납입 예정일과 금액을 보려면 ‘상환 일정 보기’를 눌러 주세요."
+      ]
+    },
+    "finance-schedule:upcoming": {
+      "title": "상환 일정 · 납입 예정",
+      "steps": [
+        "이미 납입한 금액을 보려면 ‘납입 내역’을 눌러 주세요."
+      ]
+    },
+    "finance-schedule:history": {
+      "title": "상환 일정 · 납입 내역",
+      "steps": [
+        "앞으로의 일정을 보려면 ‘납입 예정’을 눌러 주세요."
+      ]
+    },
+    "app:home": {
+      "title": "서비스 선택",
+      "steps": [
+        "체험할 서비스를 선택해 주세요."
+      ]
+    },
+    "app:experiment": {
+      "title": "실험 설정",
+      "steps": [
+        "기록 용도와 실험 조건을 확인한 뒤 체험을 시작해 주세요."
+      ]
+    },
+    "app:admin": {
+      "title": "메뉴 관리",
+      "steps": [
+        "관리할 메뉴 항목을 확인해 주세요."
+      ]
+    },
+    "public:home": {
+      "title": "공공서비스 선택",
+      "steps": [
+        "체험할 민원 서비스를 선택해 주세요."
+      ]
+    },
+    "public:history": {
+      "title": "신청내역",
+      "steps": [
+        "신청내역에서 확인할 문서를 찾아 주세요."
+      ]
+    },
+    "public:resident:detail": {
+      "title": "주민등록 서비스 안내",
+      "steps": [
+        "발급 안내를 확인하고 신청 화면으로 이동해 주세요."
+      ]
+    },
+    "public:tax:detail": {
+      "title": "납세증명 안내",
+      "steps": [
+        "발급 안내를 확인하고 신청 화면으로 이동해 주세요."
+      ]
+    },
+    "public:moving:0": {
+      "title": "전입신고 안내",
+      "steps": [
+        "이용 안내를 확인한 뒤 전입신고를 시작해 주세요."
+      ]
+    },
+    "public:moving:5": {
+      "title": "전입신고 완료",
+      "steps": [
+        "신고 결과를 확인해 주세요."
+      ]
+    },
+    "public:receipt": {
+      "title": "발급 결과",
+      "steps": [
+        "신청 결과와 화면에 표시된 출력 또는 홈 이동 안내를 확인해 주세요."
+      ]
+    },
+    "kiosk:payment-status": {
+      "title": "결제 진행 상태",
+      "steps": [
+        "화면에 표시된 결제 진행 상태와 완료 안내를 확인해 주세요."
+      ]
+    }
+  }
+}

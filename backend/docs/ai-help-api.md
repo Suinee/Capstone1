@@ -1,8 +1,7 @@
-# AI 도움 API: 사이드 선택 첫 연결
+# 화면별 3단계 AI 도움 API
 
-`POST /api/ai/help` — 현재 지원 화면은 `KIOSK_SIDE` 하나다.
-사이드 선택 화면에서 3단계 도움을 열면 프론트가 이 API를 호출하고 Spring Boot가 Ollama `/api/chat`에 요청한다.
-수동 확인은 버거 세트의 사이드 선택 화면에서 ‘화면 도움 받기’를 누르고 ‘더 자세히 보기’로 3단계까지 진행한다.
+키오스크·공공서비스·금융서비스와 공통 페이지에서 3단계 도움을 열면 프론트가 `POST /api/ai/help`를 호출한다. 서버가 화면별 조작 안내를 구성해 Ollama에 전달한다.
+수동 확인은 버거 세트의 사이드 선택 화면에서 ‘AI 상세 도움’을 눌러 3단계를 바로 연다. 1·2단계는 기존 안내 문구와 강조 표시를 사용한다.
 개발자 도구의 Network에서 `POST /api/ai/help`와 응답의 `source`를 확인한다.
 프론트의 백엔드 주소는 `VITE_API_BASE_URL`이며 기본값은 `http://localhost:8080`이다.
 Ollama 0.11.10에서 사용 가능한 chat / structured outputs / think=false 방식으로 요청한다.
@@ -54,7 +53,7 @@ Windows PowerShell에서 한글이 깨져 보이는 경우를 피하기 위해 �
 
 위 요청에 없는 임의 필드(prompt, 입력값, URL, 모델명 등)는 받지 않는다.
 `requestId`, `sessionId`, `screenVisitId`는 필수 소문자 UUID다. 식별자는 요청과 응답을 연결하는 용도다.
-`targetId`는 `side-options`, `side-next`, `KIOSK_SIDE-숫자ID` 중 하나다.
+`targetId`는 현재 화면의 도움 대상 ID다. 프론트는 `ai-help-guides.json`에 등록된 화면별 `guideKey`를 함께 보낸다. 기존 사이드 선택 요청은 이 키를 생략할 수 있다.
 context의 두 항목은 필수 boolean이다. `recentSignals`는 생략 가능하며 기존 8개 규칙의 ID를 최대 8개 받는다.
 
 응답 예시(안내 문장은 생성 결과에 따라 달라진다):
@@ -74,7 +73,7 @@ context의 두 항목은 필수 boolean이다. `recentSignals`는 생략 가능�
     {"actionId": "next", "text": "선택이 맞으면 ‘다음’을 눌러 주세요."}
   ],
   "model": "qwen3:8b",
-  "promptVersion": "kiosk-side-1.1",
+  "promptVersion": "adapti-help-2.0",
   "elapsedMs": 1200
 }
 ```
@@ -93,7 +92,7 @@ context의 두 항목은 필수 boolean이다. `recentSignals`는 생략 가능�
 - 프론트는 도움창을 열 때의 신호를 한 번 전송하고 응답의 요청·세션·화면 방문·대상 ID를 확인한다.
   화면 이동·도움 닫기·선택 변경 시 이전 패널의 요청을 취소한다. 통신 실패 시 해당 화면의 기본 안내를 표시한다.
 - 서버 로그에 requestId·source·reason·elapsedMs·model·promptVersion만 기록한다.
-  프롬프트나 입력값은 기록하지 않는다. 이번 작업은 AI 호출 이력을 DB에 별도 저장하지 않는다.
+  프롬프트나 입력값은 기록하지 않는다. 브라우저는 최종 안내 표시 시 help 로그에 ai_display를 기록한다. 요청 ID·출처·대기시간·화면·도움 항목을 저장하며 안내 문장과 사용자 입력값은 저장하지 않는다. RESULT와 CSV는 완료된 실험 과제의 AI/대체 안내 횟수와 표시당 평균 대기시간을 제공한다. 예전 기록의 미수집 값은 빈 값으로 표시한다.
 - 로컬 개발용 기존 API와 같은 인증 범위다. 외부 공개 설정은 이 작업에 포함하지 않는다.
 
 ## 서버별 설정

@@ -1,13 +1,11 @@
 import { API_BASE_URL } from "../../apiBase.js";
 import { RULE_IDS } from "./config.js";
 
-export function supportsAiHelp(screenId, targetId) {
-  return screenId === "KIOSK_SIDE" && /^(side-options|side-next|KIOSK_SIDE-\d{1,12})$/.test(targetId);
-}
 
-export async function requestAiHelp({ sessionId, screenVisitId, screenId, targetId, selectionComplete, isEditing, recentSignals }, signal) {
+export async function requestAiHelp({ sessionId, screenVisitId, screenId, targetId, guideKey, selectionComplete = false, isEditing = false, recentSignals }, signal, requestId = crypto.randomUUID()) {
   const request = {
-    requestId: crypto.randomUUID(), sessionId, screenVisitId, screenId, targetId,
+    requestId, sessionId, screenVisitId, screenId, targetId,
+    ...(guideKey && { guideKey }),
     context: { selectionComplete, isEditing },
     recentSignals: [...new Set(recentSignals.map(s => s.ruleId).filter(id => RULE_IDS.includes(id)))],
   };

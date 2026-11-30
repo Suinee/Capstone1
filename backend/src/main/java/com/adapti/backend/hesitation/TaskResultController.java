@@ -78,7 +78,12 @@ public class TaskResultController {
               AVG(CASE WHEN json_extract(a, '$.status') = 'completed' THEN json_extract(a, '$.clicks') END) AS clicks,
               AVG(CASE WHEN json_extract(a, '$.status') = 'completed' THEN json_extract(a, '$.errors') END) AS errors,
               AVG(CASE WHEN json_extract(a, '$.status') = 'completed' THEN json_extract(a, '$.automaticHelpCount') END) AS automaticHelpCount,
-              AVG(CASE WHEN json_extract(a, '$.status') = 'completed' THEN json_extract(a, '$.manualHelpCount') END) AS manualHelpCount
+              AVG(CASE WHEN json_extract(a, '$.status') = 'completed' THEN json_extract(a, '$.manualHelpCount') END) AS manualHelpCount,
+              SUM(CASE WHEN json_extract(a, '$.status') = 'completed' THEN json_extract(a, '$.aiDisplayCount') END) AS aiDisplayCount,
+              SUM(CASE WHEN json_extract(a, '$.status') = 'completed' THEN json_extract(a, '$.aiFallbackCount') END) AS aiFallbackCount,
+              1.0 * SUM(CASE WHEN json_extract(a, '$.status') = 'completed' THEN json_extract(a, '$.aiWaitTotalMs') END)
+              / NULLIF(SUM(CASE WHEN json_extract(a, '$.status') = 'completed' THEN
+                json_extract(a, '$.aiDisplayCount') + json_extract(a, '$.aiFallbackCount') END), 0) AS aiMeanWaitMs
             FROM attempts GROUP BY taskCode, mode ORDER BY taskCode, mode
             """, dataset);
     }

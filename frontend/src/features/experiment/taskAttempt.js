@@ -11,7 +11,7 @@ export function createTaskAttemptTracker() {
     start(taskCode, activeTime) {
       if (current || !Object.hasOwn(TASK_LABELS, taskCode)) return false;
       current = { attemptId: crypto.randomUUID(), taskCode, status: 'in_progress', startedAt: Date.now(), endedAt: null,
-        startActiveTime: activeTime, durationMs: 0, clicks: 0, errors: 0, automaticHelpCount: 0, manualHelpCount: 0, maxHelpLevel: 0 };
+        startActiveTime: activeTime, durationMs: 0, clicks: 0, errors: 0, automaticHelpCount: 0, manualHelpCount: 0, aiDisplayCount: 0, aiFallbackCount: 0, aiWaitTotalMs: 0, maxHelpLevel: 0 };
       errors = new Set(); helpVisible = false; lastSavedAt = activeTime;
       return true;
     },
@@ -24,6 +24,12 @@ export function createTaskAttemptTracker() {
         if (event.type === 'validation_error' && !errors.has(event.attemptId)) {
           errors.add(event.attemptId); current.errors++;
         }
+      }
+      if (log.type === 'help' && log.status === 'ai_display') {
+        if (log.source === 'ai') current.aiDisplayCount++;
+        else current.aiFallbackCount++;
+        current.aiWaitTotalMs += log.waitMs;
+        return;
       }
       if (log.type === 'help') {
         if (log.status === 'visible') {

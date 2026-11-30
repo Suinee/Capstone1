@@ -4,7 +4,6 @@ import { getKioskHelpContent } from "../../features/hesitation/helpContent";
 import useKioskHelpHighlight from "../../features/hesitation/useKioskHelpHighlight";
 import useHelpPanelPosition from "../../features/hesitation/useHelpPanelPosition";
 import AIHelpPanel from "../../features/hesitation/components/AIHelpPanel";
-import { supportsAiHelp } from "../../features/hesitation/aiHelpApi";
 import "./KioskHelpUI.css";
 
 export default function KioskHelpUI({ rootRef, getContent = getKioskHelpContent }) {
@@ -17,7 +16,6 @@ export default function KioskHelpUI({ rootRef, getContent = getKioskHelpContent 
     lastSignals,
     help,
     openHelp,
-    expandHelp,
     closeHelp,
 
     helpDialogMode: dialogMode,
@@ -78,12 +76,15 @@ export default function KioskHelpUI({ rootRef, getContent = getKioskHelpContent 
   };
 
   const targetId = help.highlightTargetId ?? task.targetId;
-  const supportsAi = supportsAiHelp(screenId, targetId);
+  let guideKey = help.helpKey === "screen" ? screenId : help.helpKey;
+  if (screenId.startsWith("finance:")) guideKey = "finance-" + task.phase;
+  if (guideKey === "choose-menu" && task.context.category === "BURGER") guideKey = "choose-menu-burger";
   const aiContext = {
     sessionId,
     screenId,
     screenVisitId,
     targetId,
+    guideKey,
     selectionComplete: task.context.selectionComplete,
     isEditing: task.context.isEditing,
     recentSignals: lastSignals,
@@ -91,6 +92,9 @@ export default function KioskHelpUI({ rootRef, getContent = getKioskHelpContent 
 
   return (
     <div className="kiosk-help-ui" data-hesitation-ignore>
+      {!showHelp && dialogMode === null && (
+        <button type="button" className="public-help-launcher" onClick={() => openHelp(3)}>AI 상세 도움</button>
+      )}
       <dialog
         ref={dialogRef}
         className="kiosk-help-dialog"
@@ -146,19 +150,16 @@ export default function KioskHelpUI({ rootRef, getContent = getKioskHelpContent 
           <div id="kiosk-context-help-text" aria-live="polite">
             {level < 3 ? (
               <p>{content.levels[level - 1]}</p>
-            ) : supportsAi ? (
+            ) : (
               <AIHelpPanel
-                key={`${sessionId}:${screenVisitId}:${targetId}:${aiContext.selectionComplete}:${aiContext.isEditing}`}
+                key={`${sessionId}:${screenVisitId}:${targetId}:${guideKey}:${aiContext.selectionComplete}:${aiContext.isEditing}`}
                 context={aiContext}
                 fallbackText={content.levels[1]}
               />
-            ) : <p>{content.levels[1]}</p>}
+            )}
           </div>
 
           <div className="kiosk-help-panel-actions">
-            {supportsAi && level < 3 && (
-              <button type="button" onClick={expandHelp}>더 자세히 보기</button>
-            )}
             <button type="button" onClick={handleStaffCall}>
               직원 호출
             </button>

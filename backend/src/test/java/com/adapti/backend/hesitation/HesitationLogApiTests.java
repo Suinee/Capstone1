@@ -111,7 +111,7 @@ class HesitationLogApiTests {
               "paused":true,"experiment":{"mode":"baseline","dataset":"practice"},
               "event":{"type":"task_attempt_snapshot","attempt":{"attemptId":"%s",
               "taskCode":"test-task","status":"in_progress","durationMs":0,"clicks":0,"errors":0,
-              "automaticHelpCount":0,"manualHelpCount":0}}
+              "automaticHelpCount":0,"manualHelpCount":0,"aiDisplayCount":2,"aiFallbackCount":1,"aiWaitTotalMs":9000}}
               """.formatted(attempt));
         String end = start.replace(":log:1", ":log:2").replace("in_progress", "completed").replace("\"durationMs\":0", "\"durationMs\":2000");
         assertEquals(200, post("[" + end + "," + start + "," + end + "]").statusCode());
@@ -119,7 +119,11 @@ class HesitationLogApiTests {
         assertEquals(200, response.statusCode());
         JsonNode row = null;
         for (JsonNode item : json(response)) if (item.get("taskCode").asText().equals("test-task")) row = item;
-        assertNotNull(row); assertEquals(1, row.get("started").intValue());
+        assertNotNull(row);
+        assertEquals(2, row.get("aiDisplayCount").intValue());
+        assertEquals(1, row.get("aiFallbackCount").intValue());
+        assertEquals(3000, row.get("aiMeanWaitMs").doubleValue());
+        assertEquals(1, row.get("started").intValue());
         assertEquals(1, row.get("completed").intValue()); assertEquals(2000, row.get("durationMs").doubleValue());
         var study = client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/results/summary?dataset=study")).GET().build(), HttpResponse.BodyHandlers.ofString());
         for (JsonNode item : json(study)) assertNotEquals("test-task", item.get("taskCode").asText());

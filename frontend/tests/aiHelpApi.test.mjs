@@ -1,17 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { requestAiHelp, supportsAiHelp } from "../src/features/hesitation/aiHelpApi.js";
+import { requestAiHelp } from "../src/features/hesitation/aiHelpApi.js";
 
 const context = { sessionId: crypto.randomUUID(), screenVisitId: crypto.randomUUID(), screenId: "KIOSK_SIDE",
   targetId: "side-next", selectionComplete: true, isEditing: true, recentSignals: [
     {ruleId: "targetDwell", targetId: "private"}, {ruleId: "targetDwell"}, {ruleId: "unknown"},
   ] };
 
-test("only supported side controls can request AI help", () => {
-  assert.ok(supportsAiHelp("KIOSK_SIDE", "KIOSK_SIDE-12"));
-  assert.ok(supportsAiHelp("KIOSK_SIDE", "side-options"));
-  assert.ok(!supportsAiHelp("KIOSK_SIDE", "options-cancel"));
-  assert.ok(!supportsAiHelp("KIOSK_DRINK", "side-next"));
+test("sends registered guides for public and finance pages without form values", async t => {
+  const sent = [];
+  t.mock.method(globalThis, "fetch", async (_, options) => {
+    const req = JSON.parse(options.body);
+    sent.push(req);
+    return Response.json({...req, source:"ai", message:"안내", steps:[{actionId:"step-1",text:"확인해 주세요."}]});
+  });
+  for (const [screenId, guideKey] of [["public:moving:2","public-moving-phone"],["finance:manual","finance-manual:number"]]) {
+    await requestAiHelp({...context,screenId,guideKey,input:"PRIVATE"});
+    assert.equal(sent.at(-1).guideKey,guideKey);
+    assert.ok(!JSON.stringify(sent.at(-1)).includes("PRIVATE"));
+  }
 });
 
 test("sends current editing state and rule IDs and accepts a correlated server fallback", async t => {

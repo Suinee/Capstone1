@@ -45,3 +45,18 @@ test('leaving a public form interrupts it; a new service starts a new attempt', 
   assert.equal(records[1].status,'interrupted');
   assert.notEqual(records[0].attemptId,records[2].attemptId);
 });
+
+test('counts committed AI and fallback displays separately from opening a help episode', () => {
+  const tracker = createTaskAttemptTracker();
+  tracker.start('kiosk-order', 0);
+  tracker.consume({type:'help',status:'visible',reason:'manualRequest',level:1});
+  tracker.consume({type:'help',status:'ai_display',source:'ai',waitMs:1150});
+  tracker.consume({type:'help',status:'visible',reason:'manualExpansion',level:3});
+  tracker.consume({type:'help',status:'ai_display',source:'fallback',waitMs:350});
+  const result=tracker.finish('completed',3000);
+  assert.equal(result.aiDisplayCount,1);
+  assert.equal(result.aiFallbackCount,1);
+  assert.equal(result.aiWaitTotalMs,1500);
+  assert.equal(result.manualHelpCount,1);
+  assert.equal(result.automaticHelpCount,0);
+});

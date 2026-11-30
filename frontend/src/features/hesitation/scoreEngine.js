@@ -553,6 +553,15 @@ export function createScoreEngine({
       setTask({ phase: "done" });
     },
 
+    recordAiDisplay(context, result) {
+      if (context.screenVisitId !== screenVisitId) return;
+      advanceClock();
+      writeLog("help", {
+        status: "ai_display", requestId: result.requestId, source: result.source,
+        waitMs: result.waitMs, reason: result.reason ?? null, promptVersion: result.promptVersion ?? null,
+        guideKey: context.guideKey ?? null, helpScreenId: context.screenId,
+      });
+    },
     logHelp(data) {
       advanceClock();
       writeLog("help", data);

@@ -4,10 +4,11 @@ import { getPublicHelpContent } from './publicHelpContent.js';
 import { findPublicTarget } from './resolvePublicHelp.js';
 import usePublicHelpHighlight from './usePublicHelpHighlight.js';
 import useHelpPanelPosition from '../hesitation/useHelpPanelPosition.js';
+import AIHelpPanel from '../hesitation/components/AIHelpPanel.jsx';
 import './PublicHelpUI.css';
 
 export default function PublicHelpUI({ rootRef }) {
-  const { help, measuring, screenVisitId, openHelp, closeHelp, expandHelp } = useHesitation();
+  const { help, measuring, sessionId, screenId, task, lastSignals, screenVisitId, openHelp, closeHelp, expandHelp } = useHesitation();
   const panelRef = useRef(null);
   const titleRef = useRef(null);
   const launcherRef = useRef(null);
@@ -61,9 +62,12 @@ export default function PublicHelpUI({ rootRef }) {
         <button type="button" className="public-help-close" aria-label="도움 닫기" onClick={dismiss}>×</button>
       </div>
       <div id="public-context-help-text" aria-live="polite" aria-atomic="true">
-        <p className="public-help-short">{content.short}</p>
-        {level >= 2 && <p className="public-help-explanation">{content.explanation}</p>}
-        {level === 3 && <ol className="public-help-steps">{content.steps.map(step => <li key={step}>{step}</li>)}</ol>}
+        {level < 3 && <p className="public-help-short">{content.short}</p>}
+        {level === 2 && <p className="public-help-explanation">{content.explanation}</p>}
+        {level === 3 && <AIHelpPanel key={JSON.stringify([screenVisitId,help.helpKey,help.highlightTargetId])}
+          context={{sessionId,screenId,screenVisitId,targetId:help.highlightTargetId ?? task.targetId,
+            guideKey:"public-" + (help.helpKey ?? "screen"),recentSignals:lastSignals}}
+          fallbackText={content.explanation} fallbackSteps={content.steps} />}
       </div>
       <div className="public-help-actions">
         {help.highlightTargetId && <button type="button" onClick={locateTarget}>항목 위치 보기</button>}

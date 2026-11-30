@@ -76,6 +76,7 @@ export function getKioskTask(screenId, selectionComplete = false, ui = {}) {
   if (!screen) throw new Error(`등록되지 않은 키오스크 화면: ${screenId}`);
 
   const context = {
+    ...(screenId === KIOSK_SCREEN_IDS.PAYMENT_METHOD && ["processing","complete"].includes(ui.phase) ? {paymentPhase:ui.phase} : {}),
     isEditing: Boolean(ui.isEditing),
     isCartEditing: Boolean(ui.isCartEditing),
     selectionComplete,

@@ -35,12 +35,15 @@ export default function TaskResults() {
     ["평균 입력 오류", row => number(row?.errors, "회")],
     ["평균 자동 도움", row => number(row?.automaticHelpCount, "회")],
     ["평균 수동 도움", row => number(row?.manualHelpCount, "회")],
+    ["AI 안내 표시 합계", row => number(row?.aiDisplayCount, "회")],
+    ["기본 안내 대체 합계", row => number(row?.aiFallbackCount, "회")],
+    ["3단계 안내 평균 대기시간", row => number(row?.aiMeanWaitMs == null ? null : row.aiMeanWaitMs / 1000, "초")],
     ["완료율", row => row?.started ? number(row.completed / row.started * 100, "%") : "—"],
   ];
   function refresh() { setState({ loading: true, rows: [], error: "" }); setReload(value => value + 1); }
   function download() {
-    const lines = [["과제", "조건", "시작", "완료", "중단", "진행중/종료미확인", "평균시간(ms)", "평균클릭", "평균오류", "평균자동도움", "평균수동도움"],
-      ...state.rows.map(row => [TASK_LABELS[row.taskCode], row.mode, row.started, row.completed, row.interrupted, row.inProgress, row.durationMs, row.clicks, row.errors, row.automaticHelpCount, row.manualHelpCount])];
+    const lines = [["과제", "조건", "시작", "완료", "중단", "진행중/종료미확인", "평균시간(ms)", "평균클릭", "평균오류", "평균자동도움", "평균수동도움", "AI 안내 표시 합계", "기본 안내 대체 합계", "3단계 평균대기(ms)"],
+      ...state.rows.map(row => [TASK_LABELS[row.taskCode], row.mode, row.started, row.completed, row.interrupted, row.inProgress, row.durationMs, row.clicks, row.errors, row.automaticHelpCount, row.manualHelpCount,row.aiDisplayCount,row.aiFallbackCount,row.aiMeanWaitMs])];
     const url = URL.createObjectURL(new Blob(["\uFEFF", lines.map(line => line.join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a"); link.href = url; link.download = `adapti-results-${dataset}.csv`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }

@@ -33,13 +33,14 @@ export default function useAdaptiveHelp(engine, automatic = true, enabled = true
   const closeHelp = useCallback(() => {
     dispatch({ type: "CLOSE", until: Date.now() + engine.config.helpDismissMs });
   }, [engine]);
-  const openHelp = useCallback(() => {
+  const openHelp = useCallback((requestedLevel) => {
     if (!enabled) return;
     const snapshot = engine.getSnapshot();
     if (!snapshot.measuring) return;
     dispatch({ type: "SCREEN", screenVisitId: snapshot.screenVisitId });
     dispatch({
-      type: "MANUAL_OPEN", screenVisitId: snapshot.screenVisitId, level: snapshot.level,
+      type: "MANUAL_OPEN", screenVisitId: snapshot.screenVisitId,
+      level: requestedLevel === 3 ? 3 : snapshot.level,
       target: resolveHelp({ screenId: snapshot.screenId, task: snapshot.task }),
     });
   }, [engine, enabled, resolveHelp]);

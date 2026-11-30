@@ -45,8 +45,7 @@ class AiHelpApiTests {
                         if (mode.equals("hold")) pendingRelease.await(5, TimeUnit.SECONDS);
                     } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
                     JsonNode facts = mapper.readTree(upstreamRequest.get("messages").get(1).get("content").asText());
-                    String action = facts.get("selectionComplete").booleanValue()
-                        ? (facts.get("isEditing").booleanValue() ? "confirm-edit" : "next") : "choose-side";
+                    String action = facts.get("requiredAction").asText();
                     String stepText = mode.equals("label-only") ? "다음" : "안내된 버튼을 확인해 주세요.";
                     String content = mapper.writeValueAsString(Map.of("message", "현재 선택 상태를 확인해 주세요.",
                         "steps", List.of(Map.of("actionId", mode.equals("bad-action") ? "pay-now" : action, "text", stepText))));
@@ -98,6 +97,17 @@ class AiHelpApiTests {
         assertFalse(lastRequest.get("stream").booleanValue()); assertFalse(lastRequest.get("think").booleanValue());
         assertEquals("object", lastRequest.get("format").get("type").asText());
         assertFalse(lastRequest.toString().contains(mapper.readTree(input).get("sessionId").asText()));
+    }
+    @Test void acceptsRegisteredScreenGuidesAndRejectsMismatchedOnes() throws Exception {
+        for (String[] pair : List.of(new String[]{"KIOSK_DRINK","choose-drink"}, new String[]{"public:moving:2","public-moving-phone"},
+                new String[]{"finance:manual","finance-manual:number"}, new String[]{"app:home","app:home"})) {
+            var body = (tools.jackson.databind.node.ObjectNode) mapper.readTree(request(false,false));
+            body.put("screenId",pair[0]).put("guideKey",pair[1]).put("targetId","screen");
+            var result = mapper.readTree(post(body.toString()).body());
+            assertEquals("ai",result.path("source").asText());
+            body.put("guideKey","unknown");
+            assertEquals(400,post(body.toString()).statusCode());
+        }
     }
     @Test void editingUsesEditConfirmationAndUnselectedStateUsesChoice() throws Exception {
         assertEquals("confirm-edit", mapper.readTree(post(request(true, true)).body()).get("steps").get(0).get("actionId").asText());

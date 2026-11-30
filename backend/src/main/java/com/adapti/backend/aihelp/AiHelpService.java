@@ -16,11 +16,11 @@ import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class AiHelpService {
-    public static final String PROMPT_VERSION = "kiosk-side-1.1";
+    public static final String PROMPT_VERSION = "adapti-help-2.0";
     private static final int MAX_STEPS = 2;
     private static final String MASTER_PROMPT = """
-        당신은 ADAPTI 키오스크의 조작 안내 도우미입니다.
-        키오스크 사용에 익숙하지 않은 사람이 현재 화면에서 다음 조작을
+        당신은 ADAPTI 체험 화면의 조작 안내 도우미입니다.
+        화면 조작에 익숙하지 않은 사람이 현재 화면에서 다음 조작을
         스스로 할 수 있도록 짧고 쉬운 한국어로 안내하세요.
 
         [역할과 안내 범위]
@@ -52,6 +52,8 @@ public class AiHelpService {
         - 진행 지연(timeDelay): 현재 단계에서 가능한 다음 조작을 안내합니다.
         - 여러 신호가 함께 있어도 현재 진행에 필요한 조작을 우선합니다.
         - 신호가 없으면 현재 화면 상태에 맞는 기본 조작을 안내합니다.
+
+        금융과 공공서비스에서는 화면 조작만 안내하고 개인 정보나 금액, 자격을 추측하지 않습니다.
 
         [말투]
         - 짧고 쉬운 존댓말을 사용합니다. 한 문장에 하나의 행동을 설명합니다.
@@ -144,7 +146,7 @@ public class AiHelpService {
                     return fallback(request, "invalid_response", started);
                 steps.add(new Step(action, instruction));
             }
-            String required = request.selectionComplete() ? (request.isEditing() ? "confirm-edit" : "next") : "choose-side";
+            String required = requiredAction(request);
             if (!seen.contains(required)) return fallback(request, "invalid_response", started);
             return result(request, "ai", null, message, List.copyOf(steps), started);
         } catch (HttpTimeoutException e) {
@@ -168,12 +170,23 @@ public class AiHelpService {
         return text;
     }
 
+    private boolean optionGuide(AiHelpRequest r) {
+        return r.guideKey() == null || (Set.of("KIOSK_SIDE", "KIOSK_DRINK").contains(r.screenId())
+            && Set.of("choose-side", "choose-drink", "next", "confirm-edit").contains(r.guideKey()));
+    }
+    private String requiredAction(AiHelpRequest r) {
+        if (!optionGuide(r)) return "step-1";
+        if (r.selectionComplete()) return r.isEditing() ? "confirm-edit" : "next";
+        return r.screenId().equals("KIOSK_DRINK") ? "choose-drink" : "choose-side";
+    }
     private Map<String, String> actions(AiHelpRequest r) {
+        if (!optionGuide(r)) return ScreenGuides.actions(r.guideKey());
+        String item = r.screenId().equals("KIOSK_DRINK") ? "음료" : "사이드";
         var actions = new LinkedHashMap<String, String>();
-        if (!r.selectionComplete()) actions.put("choose-side", "메뉴 이름과 추가금을 확인하고 원하는 사이드 카드를 선택하세요.");
-        actions.put("check-selection", "원하는 사이드에 선택 표시가 있는지 확인하세요.");
+        if (!r.selectionComplete()) actions.put(requiredAction(r), "메뉴 이름과 추가금을 확인하고 원하는 " + item + " 카드를 선택하세요.");
+        actions.put("check-selection", "원하는 " + item + "에 선택 표시가 있는지 확인하세요.");
         if (r.selectionComplete()) actions.put(r.isEditing() ? "confirm-edit" : "next",
-            r.isEditing() ? "선택이 맞으면 ‘수정하기’를 눌러 변경을 반영하세요." : "선택이 맞으면 ‘다음’을 눌러 음료 선택으로 이동하세요.");
+            r.isEditing() ? "선택이 맞으면 ‘수정하기’를 눌러 변경을 반영하세요." : "선택이 맞으면 ‘다음’을 눌러 다음 단계로 이동하세요.");
         return actions;
     }
 
@@ -186,9 +199,9 @@ public class AiHelpService {
             "message", Map.of("type", "string", "minLength", 1, "maxLength", 160),
             "steps", Map.of("type", "array", "minItems", 1, "maxItems", MAX_STEPS, "items", stepSchema)),
             "required", List.of("message", "steps"), "additionalProperties", false);
-        String facts = mapper.writeValueAsString(Map.of("screen", "사이드 선택", "selectionComplete", r.selectionComplete(),
+        String facts = mapper.writeValueAsString(Map.of("screen", r.screenId(), "topic", r.guideKey() == null ? "사이드 선택" : ScreenGuides.title(r.guideKey()), "selectionComplete", r.selectionComplete(),
             "isEditing", r.isEditing(), "recentSignals", r.recentSignals(), "availableActions", actions(r),
-            "requiredAction", r.selectionComplete() ? (r.isEditing() ? "confirm-edit" : "next") : "choose-side", "responseSchema", schema));
+            "requiredAction", requiredAction(r), "responseSchema", schema));
         return Map.of("model", model, "stream", false, "think", false, "keep_alive", "10m", "format", schema,
             "options", Map.of("temperature", 0, "num_ctx", 4096, "num_predict", 384),
             "messages", List.of(Map.of("role", "system", "content", MASTER_PROMPT), Map.of("role", "user", "content", facts)));
@@ -196,7 +209,7 @@ public class AiHelpService {
 
     private Response fallback(AiHelpRequest r, String reason, long started) {
         List<Step> steps = actions(r).entrySet().stream().map(e -> new Step(e.getKey(), e.getValue())).toList();
-        return result(r, "fallback", reason, r.selectionComplete() ? "선택한 사이드를 확인한 뒤 진행해 주세요." : "원하는 사이드를 선택해 주세요.", steps, started);
+        return result(r, "fallback", reason, r.guideKey() == null ? "사이드 선택 안내" : ScreenGuides.title(r.guideKey()), steps, started);
     }
 
     private Response result(AiHelpRequest r, String source, String reason, String message, List<Step> steps, long started) {

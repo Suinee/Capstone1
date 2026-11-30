@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import HesitationProvider from "../hesitation/HesitationProvider.jsx";
 import useExperiment from "./useExperiment.js";
 import { EXPERIMENT_MODES, EXPERIMENT_SERVICES } from "./experimentSession.js";
 import "./ExperimentSetup.css";
@@ -27,7 +28,7 @@ export default function ExperimentSetup({ service: requiredService, destination 
     }
   }
 
-  return <main className="experiment-setup">
+  return <HesitationProvider domain="page" staticPage="app:experiment"><main className="experiment-setup">
     <div className="experiment-setup__card">
       <Link to="/" className="experiment-setup__brand">ADAPTI</Link>
       <p className="experiment-setup__eyebrow">서비스 체험 설정</p>
@@ -75,5 +76,5 @@ export default function ExperimentSetup({ service: requiredService, destination 
       </form>
       <Link to="/" className="experiment-setup__back">홈으로 돌아가기</Link>
     </div>
-  </main>;
+  </main></HesitationProvider>;
 }

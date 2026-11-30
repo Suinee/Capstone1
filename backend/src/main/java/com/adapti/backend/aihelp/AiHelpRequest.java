@@ -8,17 +8,21 @@ import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 
 public record AiHelpRequest(String requestId, String sessionId, String screenVisitId,
-        String screenId, String targetId, boolean selectionComplete, boolean isEditing,
+        String screenId, String targetId, String guideKey, boolean selectionComplete, boolean isEditing,
         List<String> recentSignals) {
     private static final Set<String> SIGNALS = Set.of("timeDelay", "excessiveHover", "targetDwell",
         "complexExploration", "repeatedClick", "inputRevision", "repeatedError", "navigationLoop");
 
     public static AiHelpRequest parse(JsonNode body) {
-        fields(body, Set.of("requestId", "sessionId", "screenVisitId", "screenId", "targetId", "context", "recentSignals"));
+        fields(body, Set.of("requestId", "sessionId", "screenVisitId", "screenId", "targetId", "context", "recentSignals", "guideKey"));
         String request = uuid(body, "requestId"), session = uuid(body, "sessionId"), visit = uuid(body, "screenVisitId");
-        if (!text(body, "screenId").equals("KIOSK_SIDE")) throw bad("현재 KIOSK_SIDE 화면만 지원합니다.");
+        String screen = text(body, "screenId");
         String target = text(body, "targetId");
-        if (!target.matches("side-options|side-next|KIOSK_SIDE-[0-9]{1,12}")) throw bad("지원하지 않는 도움 대상입니다.");
+        boolean legacySide = screen.equals("KIOSK_SIDE") && target.matches("side-options|side-next|KIOSK_SIDE-[0-9]{1,12}");
+        String guideKey = body.has("guideKey") ? text(body, "guideKey") : null;
+        if (guideKey == null ? !legacySide : !ScreenGuides.supports(screen, guideKey))
+            throw bad("지원하지 않는 화면 또는 도움 항목입니다.");
+        if (!target.matches("[가-힣a-zA-Z0-9_ :.-]{1,128}")) throw bad("잘못된 도움 대상입니다.");
         JsonNode context = body.get("context");
         fields(context, Set.of("selectionComplete", "isEditing"));
         for (String key : List.of("selectionComplete", "isEditing"))
@@ -32,7 +36,7 @@ public record AiHelpRequest(String requestId, String sessionId, String screenVis
                 if (!signals.contains(signal.asText())) signals.add(signal.asText());
             }
         }
-        return new AiHelpRequest(request, session, visit, "KIOSK_SIDE", target,
+        return new AiHelpRequest(request, session, visit, screen, target, guideKey,
             context.get("selectionComplete").booleanValue(), context.get("isEditing").booleanValue(), List.copyOf(signals));
     }
 

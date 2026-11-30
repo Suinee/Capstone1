@@ -16,6 +16,7 @@ import useAdaptiveHelp from "./useAdaptiveHelp.js";
 import { resolveKioskHelp } from "./resolveKioskHelp.js";
 import HesitationDebugPanel from "./components/HesitationDebugPanel.jsx";
 import { subscribeKioskHesitation } from "./kioskHesitationEvents.js";
+import PageAiHelp from "./components/PageAiHelp.jsx";
 import KioskHelpUI from "../../pages/Kiosk/KioskHelpUI.jsx";
 import useHesitationLogUpload from "./useHesitationLogUpload.js";
 import useExperiment from "../experiment/useExperiment.js";
@@ -25,6 +26,7 @@ export default function HesitationProvider({
   config,
   evaluate,
   automaticHelp = true,
+  staticPage,
   domain = "kiosk",
   resolveHelp = resolveKioskHelp,
   HelpComponent = KioskHelpUI,
@@ -38,7 +40,7 @@ export default function HesitationProvider({
     createScoreEngine({
       config,
       evaluate,
-      experiment: experimentContext?.experiment ?? null,
+      experiment: experimentContext?.experiment?.service === domain ? experimentContext.experiment : null,
     }),
   );
 
@@ -48,6 +50,10 @@ export default function HesitationProvider({
     engine.getSnapshot,
     engine.getSnapshot,
   );
+
+  useEffect(() => {
+    if (staticPage) engine.enterScreen(staticPage, { ready:false });
+  }, [engine, staticPage]);
 
   const uploader = useHesitationLogUpload(engine.getLogs);
   const departureTimer = useRef(null);
@@ -230,6 +236,7 @@ export default function HesitationProvider({
       completeAction: engine.completeAction,
       finishAttempt: engine.finishAttempt,
       getLogs: engine.getLogs,
+      recordAiDisplay: engine.recordAiDisplay,
       getSnapshot: engine.getSnapshot,
       recordLifecycleEvent: engine.recordLifecycleEvent,
       flushLogs: uploader.flush,
@@ -271,9 +278,15 @@ export default function HesitationProvider({
         data-hesitation-domain={domain} style={{ display: "contents" }}>
         {children}
 
+        {!snapshot.measuring && snapshot.screenVisitId && <PageAiHelp
+          key={snapshot.screenVisitId + snapshot.task.phase}
+          page={staticPage ?? (snapshot.task.context.paymentPhase ? "kiosk:payment-status"
+            : snapshot.task.phase === "done" && snapshot.screenId?.endsWith(":apply") ? "public:receipt"
+            : snapshot.task.phase === "done" && snapshot.screenId?.startsWith("public:moving:") ? "public:moving:5"
+            : snapshot.screenId)} />}
         {snapshot.measuring && <HelpComponent key={snapshot.screenVisitId} rootRef={rootRef} />}
 
-        <HesitationDebugPanel />
+        {!staticPage && <HesitationDebugPanel />}
       </div>
     </HesitationContext.Provider>
   );
