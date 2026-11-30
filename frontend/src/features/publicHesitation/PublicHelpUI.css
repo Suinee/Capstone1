@@ -1,10 +1,10 @@
 .public-help-ui { font-family: inherit; color: #12354b; }
 .public-help-launcher { position: fixed; z-index: 8000; bottom: 24px; left: 24px; display: flex; align-items: center; gap: 9px; padding: 13px 19px; border: 1px solid #147a85; border-radius: 999px; background: #fff; color: #125967; font: inherit; font-weight: 700; box-shadow: 0 4px 18px #12354b22; cursor: pointer; }
 .public-help-launcher span { display: grid; place-items: center; border-radius: 50%; background: #126573; color: white; width: 23px; height: 23px; }
-.public-help-panel { position: fixed; z-index: 8000; left: 24px; bottom: 24px; width: min(390px, calc(100vw - 48px)); max-height: min(520px, 48dvh); overflow-y: auto; box-sizing: border-box; padding: 20px; border: 1px solid #7bb7bc; border-top: 4px solid #167682; border-radius: 16px; background: #fff; box-shadow: 0 10px 36px #12354b30; font-size: 15px; line-height: 1.65; }
+.public-help-panel { position: fixed; z-index: 8000; left: 24px; bottom: 24px; width: min(450px, calc(100vw - 48px)); height: auto; max-height: 65dvh; overflow-y: auto; box-sizing: border-box; padding: 26px; border: 1px solid #7bb7bc; border-top: 4px solid #167682; border-radius: 16px; background: #fff; box-shadow: 0 10px 36px #12354b30; font-size: 19px; font-weight: 700; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; white-space: normal; }
 .public-help-heading { display: flex; gap: 9px; align-items: center; }
 .public-help-panel--2 { overflow-wrap: anywhere; }
-.public-help-heading h2 { flex: 1; margin: 0; font-size: 18px; line-height: 1.4; }
+.public-help-heading h2 { flex: 1; min-width: 0; margin: 0; font-size: 23px; font-weight: 700; line-height: 1.4; }
 .public-help-badge { flex: 0 0 auto; border-radius: 6px; background: #e5f4f2; color: #145b65; font-weight: 700; padding: 2px 8px; font-size: 12px; }
 .public-help-ui button { min-height: 44px; }
 .public-help-close { flex-shrink: 0; width: 44px; border: 0; background: transparent; color: #496574; font-size: 25px; cursor: pointer; border-radius: 8px; }
@@ -24,12 +24,11 @@
 }
 [data-public-help-level="3"] { outline-color: #086477 !important; }
 @media (max-width: 600px) {
-  .public-help-panel { left: 12px; bottom: 12px; width: calc(100vw - 24px); padding: 16px; max-height: 44dvh; }
+  .public-help-panel { left: 12px; bottom: 12px; width: calc(100vw - 24px); padding: 22px; }
   .public-help-launcher { left: 12px; bottom: 12px; }
-  .public-help-heading h2 { font-size: 17px; }
+  .public-help-heading h2 { font-size: 22px; }
 }
 
 /* 끝부분의 입력/신청 버튼도 도움창 위로 스크롤할 수 있는 여유 공간. */
 .public-help-spacer { height: 88px; }
-.public-help-ui--visible .public-help-spacer { height: min(568px, calc(48dvh + 48px)); }
-@media (max-width: 600px) { .public-help-ui--visible .public-help-spacer { height: calc(44dvh + 24px); } }
+.public-help-ui--visible .public-help-spacer { height: var(--public-help-clearance, calc(65dvh + 48px)); }

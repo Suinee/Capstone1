@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import useHesitation from "../../features/hesitation/useHesitation";
 import { getKioskHelpContent } from "../../features/hesitation/helpContent";
 import useKioskHelpHighlight from "../../features/hesitation/useKioskHelpHighlight";
-import useLevelTwoHelpPosition from "../../features/hesitation/useLevelTwoHelpPosition";
+import useHelpPanelPosition from "../../features/hesitation/useHelpPanelPosition";
 import AIHelpPanel from "../../features/hesitation/components/AIHelpPanel";
 import "./KioskHelpUI.css";
 
@@ -56,50 +56,14 @@ export default function KioskHelpUI({ rootRef, getContent = getKioskHelpContent 
     help.screenVisitId === screenVisitId &&
     dialogMode === null;
 
-  // 실제 키오스크의 보이는 영역을 기준으로 안내창을 배치합니다.
-  // 화면별 축소 배율, 브라우저 크기 및 스크롤도 반영합니다.
-  useLayoutEffect(() => {
-    if (!showHelp) return;
-    const panel = panelRef.current;
-    const page = rootRef.current?.querySelector(
-      ".kiosk-page, .kiosk-payment-page, .kiosk-settlement-page",
-    );
-    if (!panel || !page) return;
-
-    const positionPanel = () => {
-      const rect = page.getBoundingClientRect();
-      const viewportHeight = document.documentElement.clientHeight;
-      const inset = window.innerWidth <= 600 ? 16 : 24;
-      const left = Math.max(0, rect.left);
-      const right = Math.min(document.documentElement.clientWidth, rect.right);
-      const bottom = Math.min(viewportHeight, rect.bottom);
-      panel.style.left = `${left + inset}px`;
-      panel.style.bottom = `${Math.max(0, viewportHeight - bottom) + 100}px`;
-      panel.style.maxWidth = `${Math.max(0, right - left - inset * 2)}px`;
-      panel.style.maxHeight = `${Math.max(0, Math.min(viewportHeight * 0.65,
-        bottom - Math.max(0, rect.top) - 100 - inset))}px`;
-    };
-
-    positionPanel();
-    const observer = new ResizeObserver(positionPanel);
-    observer.observe(page);
-    window.addEventListener("resize", positionPanel);
-    window.addEventListener("scroll", positionPanel, { passive: true });
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", positionPanel);
-      window.removeEventListener("scroll", positionPanel);
-    };
-  }, [showHelp, rootRef, screenVisitId]);
-
   useKioskHelpHighlight({
     rootRef,
     targetId: help.highlightTargetId,
     enabled: showHelp,
     level,
   });
-  useLevelTwoHelpPosition(rootRef, panelRef, showHelp && level === 2,
-    '[data-kiosk-help-level="2"]:not([data-kiosk-help-kind="group"] *)');
+  useHelpPanelPosition(rootRef, panelRef, showHelp,
+    '[data-kiosk-help-level]:not([data-kiosk-help-kind="group"] *)');
 
   const handleScreenHelp = () => {
     setDialogMode(null);
