@@ -47,8 +47,9 @@ class AiHelpApiTests {
                     JsonNode facts = mapper.readTree(upstreamRequest.get("messages").get(1).get("content").asText());
                     String action = facts.get("selectionComplete").booleanValue()
                         ? (facts.get("isEditing").booleanValue() ? "confirm-edit" : "next") : "choose-side";
+                    String stepText = mode.equals("label-only") ? "다음" : "안내된 버튼을 확인해 주세요.";
                     String content = mapper.writeValueAsString(Map.of("message", "현재 선택 상태를 확인해 주세요.",
-                        "steps", List.of(Map.of("actionId", mode.equals("bad-action") ? "pay-now" : action, "text", "안내된 버튼을 확인해 주세요."))));
+                        "steps", List.of(Map.of("actionId", mode.equals("bad-action") ? "pay-now" : action, "text", stepText))));
                     String result = mapper.writeValueAsString(Map.of("model", "qwen3:8b", "done", !mode.equals("unfinished"),
                         "message", Map.of("role", "assistant", "content", content)));
                     if (mode.equals("malformed")) result = "not JSON";
@@ -111,7 +112,7 @@ class AiHelpApiTests {
         assertEquals(0, calls.get());
     }
     @Test void returnsGroundedFallbackOnBadOutputAndUpstreamErrors() throws Exception {
-        for (String mode : List.of("malformed", "unfinished", "bad-action", "error")) {
+        for (String mode : List.of("malformed", "unfinished", "bad-action", "label-only", "error")) {
             scenario = mode;
             var result = mapper.readTree(post(request(true, true)).body());
             assertEquals("fallback", result.get("source").asText(), mode);

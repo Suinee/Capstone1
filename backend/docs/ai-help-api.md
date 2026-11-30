@@ -71,7 +71,7 @@ context의 두 항목은 필수 boolean이다. `recentSignals`는 생략 가능�
     {"actionId": "next", "text": "선택이 맞으면 ‘다음’을 눌러 주세요."}
   ],
   "model": "qwen3:8b",
-  "promptVersion": "kiosk-side-1.0",
+  "promptVersion": "kiosk-side-1.1",
   "elapsedMs": 1200
 }
 ```
