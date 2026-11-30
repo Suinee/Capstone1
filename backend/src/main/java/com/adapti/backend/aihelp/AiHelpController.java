@@ -13,7 +13,7 @@ public class AiHelpController {
     private final ObjectMapper mapper;
     public AiHelpController(AiHelpService service, ObjectMapper mapper) { this.service = service; this.mapper = mapper; }
 
-    @PostMapping(consumes = "application/json", produces = "application/json")
+    @PostMapping(consumes = "application/json", produces = "application/json; charset=UTF-8")
     public AiHelpService.Response help(@RequestBody String body) {
         if (body.length() > 4096) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "요청이 너무 큽니다.");
         tools.jackson.databind.JsonNode json;

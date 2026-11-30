@@ -85,7 +85,10 @@ class AiHelpApiTests {
     @Test void callsOllamaWithGroundedContextAndPreservesRequestIdentity() throws Exception {
         String input = request(true, false);
         var response = post(input); assertEquals(200, response.statusCode(), response.body());
+        assertTrue(response.headers().firstValue("Content-Type").orElse("").toLowerCase(Locale.ROOT).contains("charset=utf-8"));
         var result = mapper.readTree(response.body());
+        assertEquals("현재 선택 상태를 확인해 주세요.", result.get("message").asText());
+        assertEquals("안내된 버튼을 확인해 주세요.", result.get("steps").get(0).get("text").asText());
         assertEquals("ai", result.get("source").asText());
         assertEquals(mapper.readTree(input).get("screenVisitId"), result.get("screenVisitId"));
         assertEquals(mapper.readTree(input).get("requestId"), result.get("requestId"));

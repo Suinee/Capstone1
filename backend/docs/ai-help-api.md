@@ -24,18 +24,24 @@ $helpBody = @{
     recentSignals = @("repeatedClick", "targetDwell")
 } | ConvertTo-Json -Depth 5
 
-$helpResult = Invoke-RestMethod `
+$helpHttp = Invoke-WebRequest -UseBasicParsing `
     -Uri "http://127.0.0.1:8080/api/ai/help" `
     -Method Post `
     -ContentType "application/json; charset=utf-8" `
     -Body ([System.Text.Encoding]::UTF8.GetBytes($helpBody)) `
     -TimeoutSec 60
 
+$helpText = [System.Text.Encoding]::UTF8.GetString($helpHttp.RawContentStream.ToArray())
+$helpResult = $helpText | ConvertFrom-Json
 $helpResult | ConvertTo-Json -Depth 6
 ```
 
 `source=ai`이면 모델 생성에 성공한 응답이다. `source=fallback`이면 고정 안내로 대체한 응답이다.
 HTTP 200만으로 AI 생성 성공을 판단하지 않는다. `message`와 `steps[].text`가 화면에 표시할 문자열이다.
+
+Windows PowerShell에서 한글이 깨져 보이는 경우를 피하기 위해 응답 바이트를 UTF-8로 직접 읽는다.
+백엔드도 응답 Content-Type에 `charset=UTF-8`을 명시한다. 이 변경은 연구실 소스 반영·재시작 후 적용된다.
+이미 깨진 `$helpResult`를 다시 출력하는 대신 위 요청을 새로 실행한다.
 
 `selectionComplete=false`이면 사이드 선택을, `true`이면 선택 확인과 다음 조작을 안내한다.
 `selectionComplete=true`이고 `isEditing=true`이면 수정 내용을 확정하도록 안내한다.
