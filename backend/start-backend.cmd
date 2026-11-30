@@ -33,7 +33,7 @@ if errorlevel 1 goto failed
 cd /d "%~dp0"
 echo Starting ADAPTI backend with:
 "%JAVA_HOME%\bin\java.exe" -version
-rem AI request code is not implemented yet; this launcher starts both services only.
+rem AI endpoint defaults to 11436; the frontend connection is a separate step.
 call gradlew.bat bootRun
 if errorlevel 1 goto failed
 echo Backend has stopped.
