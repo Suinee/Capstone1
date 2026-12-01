@@ -162,6 +162,32 @@ class HesitationLogApiTests {
             "/api/results/trends?dataset=invalid&taskCode=kiosk-order")).GET().build(), HttpResponse.BodyHandlers.ofString());
         assertEquals(400, invalid.statusCode());
     }
+    @Test void importsSimulationSnapshotsIntoStudyOnlyOnce() throws Exception {
+        new HesitationSchema(dataSource);
+        new HesitationSchema(dataSource);
+
+        var summary = client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port
+            + "/api/results/summary")).GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, summary.statusCode());
+        int simulatedCount = 0;
+        for (JsonNode row : json(summary)) simulatedCount += row.get("simulatedCount").intValue();
+        assertEquals(480, simulatedCount);
+
+        var trends = client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port
+            + "/api/results/trends?dataset=study&taskCode=finance-transfer")).GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, trends.statusCode());
+        assertEquals(60, json(trends).size());
+        for (JsonNode row : json(trends)) assertEquals(1, row.get("simulated").intValue());
+
+        var practice = client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port
+            + "/api/results/summary?dataset=practice")).GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, practice.statusCode());
+        for (JsonNode row : json(practice)) assertEquals(0, row.get("simulatedCount").intValue());
+
+        var oldDataset = client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port
+            + "/api/results/summary?dataset=mock")).GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(400, oldDataset.statusCode());
+    }
     @Test void conflictRollsBackWholeBatch() throws Exception {
         String session = UUID.randomUUID().toString();
         String entry = log(session, 1);

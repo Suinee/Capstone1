@@ -32,7 +32,7 @@ function LineChart({ records, metric, title, unit }) {
           fill="none" stroke={item.color} strokeWidth="2.5" strokeDasharray={item.mode === "adaptive" ? "7 4" : undefined} />}
         {item.values.map((row, index) => <circle key={row.attemptId} cx={x(index)} cy={y(row.value)}
           r={item.mode === "adaptive" ? 3 : 5} fill={item.mode === "adaptive" ? item.color : "white"} stroke={item.color} strokeWidth="2">
-          <title>{item.label} {index + 1}번째 완료: {format(row.value)}{unit}</title>
+          <title>{item.label} {index + 1}번째 완료: {format(row.value)}{unit}{row.simulated ? " (시뮬레이션)" : ""}</title>
         </circle>)}
       </g>)}
     </svg>
@@ -72,7 +72,7 @@ export default function TaskTrendCharts({ dataset, taskCode, reload }) {
     <details className="task-trend__records"><summary>그래프 수치 보기</summary>
       <div className="task-results__table"><table><thead><tr><th>모드</th><th>순서</th><th>완료시간(초)</th><th>오류(회)</th></tr></thead>
         <tbody>{SERIES.flatMap(item => state.records.filter(row => row.mode === item.mode).map((row, index) => <tr key={`${item.mode}:${row.attemptId}`}>
-          <td>{item.label}</td><td>{index + 1}</td><td>{format(row.durationMs / 1000)}</td><td>{row.errors}</td>
+          <td>{item.label}</td><td>{index + 1}{row.simulated ? " (시뮬레이션)" : ""}</td><td>{format(row.durationMs / 1000)}</td><td>{row.errors}</td>
         </tr>))}</tbody></table></div>
     </details>
   </div>;
