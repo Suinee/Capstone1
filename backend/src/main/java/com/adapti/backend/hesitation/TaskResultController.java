@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
@@ -14,15 +15,24 @@ import org.springframework.http.HttpStatus;
 @DependsOn("hesitationSchema")
 public class TaskResultController {
     private final JdbcTemplate jdbc;
+    private final JdbcTemplate mockResults = new JdbcTemplate(
+        new DriverManagerDataSource("jdbc:sqlite::resource:db/mock-results.sqlite"));
     public TaskResultController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+
+    private JdbcTemplate resultsFor(String dataset) {
+        return switch (dataset) {
+            case "mock" -> mockResults;
+            case "study", "practice" -> jdbc;
+            default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "잘못된 기록 용도입니다.");
+        };
+    }
 
     @GetMapping("/trends")
     public List<Map<String, Object>> trends(@RequestParam(defaultValue = "study") String dataset,
             @RequestParam String taskCode) {
-        if (!List.of("study", "practice").contains(dataset) ||
-            !List.of("kiosk-order", "resident-registration", "moving-in-report", "family-relationship", "tax-payment").contains(taskCode))
+        if (!List.of("kiosk-order", "resident-registration", "moving-in-report", "family-relationship", "tax-payment", "finance-transfer").contains(taskCode))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "잘못된 기록 용도 또는 과제입니다.");
-        return jdbc.queryForList("""
+        return resultsFor(dataset).queryForList("""
             WITH snapshots AS (
               SELECT payload_json AS p, recorded_at, session_id,
                 ROW_NUMBER() OVER (PARTITION BY session_id, json_extract(payload_json, '$.event.attempt.attemptId')
@@ -53,9 +63,7 @@ public class TaskResultController {
     // 로그 재전송은 기존 log_id 유일키로 제거된다. 도착 순서가 아닌 엔진 순번으로 최신 수행 상태를 선택한다.
     @GetMapping("/summary")
     public List<Map<String, Object>> summary(@RequestParam(defaultValue = "study") String dataset) {
-        if (!List.of("study", "practice").contains(dataset))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "잘못된 기록 용도입니다.");
-        return jdbc.queryForList("""
+        return resultsFor(dataset).queryForList("""
             WITH snapshots AS (
               SELECT payload_json AS p,
                 ROW_NUMBER() OVER (PARTITION BY session_id, json_extract(payload_json, '$.event.attempt.attemptId')
