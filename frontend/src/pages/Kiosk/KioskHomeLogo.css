@@ -1,0 +1,13 @@
+.kiosk-home-logo {
+  position: relative;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.kiosk-home-logo:focus-visible {
+  outline: 3px solid #214b9b;
+  outline-offset: 6px;
+}

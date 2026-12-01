@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createExperiment, normalizeExperiment, readExperiment, saveExperiment, EXPERIMENT_STORAGE_KEY } from '../src/features/experiment/experimentSession.js';
+import { createExperiment, normalizeExperiment, readExperiment, saveExperiment, readExperimentSettings, saveExperimentSettings, EXPERIMENT_STORAGE_KEY, EXPERIMENT_SETTINGS_KEY } from '../src/features/experiment/experimentSession.js';
 import { createScoreEngine } from '../src/features/hesitation/scoreEngine.js';
 import { subscribeHelp } from '../src/features/hesitation/subscribeHelp.js';
 import { helpReducer, initialState } from '../src/features/hesitation/adaptiveHelpState.js';
@@ -22,7 +22,7 @@ test('settings survive reload; starting another condition creates a separate run
 
 test('invalid/stale settings cannot silently select an experimental condition', () => {
   const valid = createExperiment('baseline', 'kiosk');
-  for (const patch of [{mode:'other'}, {mode:'toString'}, {service:'finance'}, {runId:'bad'},
+  for (const patch of [{mode:'other'}, {mode:'toString'}, {service:'unknown-service'}, {runId:'bad'},
     {automaticHelp:true}, {manualHelp:false}, {policyVersion:'old'}, {startedAt:-1}]) {
     assert.equal(normalizeExperiment({...valid, ...patch}), null);
     assert.throws(() => createScoreEngine({experiment:{...valid,...patch}}));
@@ -33,7 +33,7 @@ test('invalid/stale settings cannot silently select an experimental condition', 
   assert.throws(() => saveExperiment(unavailable, valid));
 });
 
-for (const service of ['kiosk', 'public-service']) {
+for (const service of ['kiosk', 'public-service', 'finance']) {
   test(`${service}: both conditions score and log identically, only adaptive opens automatic help`, t => {
     let now = 0;
     t.mock.method(performance, 'now', () => now);
@@ -78,6 +78,29 @@ for (const service of ['kiosk', 'public-service']) {
     assert.notEqual(baseline.engine.getSnapshot().sessionId,adaptive.engine.getSnapshot().sessionId);
   });
 }
+
+test('each service restores its own saved mode and dataset without reusing a run ID', () => {
+  const values = new Map();
+  const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  saveExperimentSettings(storage, 'kiosk', { mode: 'adaptive', dataset: 'practice' });
+  saveExperimentSettings(storage, 'finance', { mode: 'baseline', dataset: 'study' });
+  saveExperimentSettings(storage, 'public-service', { mode: 'baseline', dataset: 'practice' });
+  saveExperimentSettings(storage, 'finance', { mode: 'adaptive', dataset: 'study' });
+  const settings = readExperimentSettings(storage);
+  assert.deepEqual(settings, {
+    kiosk: { mode: 'adaptive', dataset: 'practice' },
+    'public-service': { mode: 'baseline', dataset: 'practice' },
+    finance: { mode: 'adaptive', dataset: 'study' },
+  });
+  const first = createExperiment(settings.finance.mode, 'finance', settings.finance.dataset);
+  const second = createExperiment(settings.finance.mode, 'finance', settings.finance.dataset);
+  assert.equal(first.automaticHelp, true);
+  assert.equal(first.dataset, 'study');
+  assert.notEqual(first.runId, second.runId);
+  values.set(EXPERIMENT_SETTINGS_KEY, JSON.stringify({ finance: { mode: 'unknown', dataset: 'study' } }));
+  assert.deepEqual(readExperimentSettings(storage), {});
+  assert.throws(() => saveExperimentSettings(storage, 'finance', { mode: 'baseline', dataset: 'invalid' }));
+});
 
 test('engine freezes its condition; later sessions cannot relabel old or queued logs', () => {
   const original = {...createExperiment('baseline','kiosk')};

@@ -109,7 +109,7 @@ function KioskFlow() {
   // 장바구니에서 현재 수정 중인 주문의 ID
   const [editingCartId, setEditingCartId] = useState(null);
 
-  const handleHome = () => {
+  const returnToHome = (reason) => {
     setSelectedBaseMenu(null);
     setSelectedMenu(null);
     setSelectedSide(null);
@@ -121,9 +121,11 @@ function KioskFlow() {
     setCart([]);
     goToFrame(0);
 
-    finishSession("home");
+    finishSession(reason);
     window.location.replace("/");
   };
+
+  const handleHome = () => returnToHome("home");
   // 장바구니에서 메뉴를 클릭했을 때
   const handleEditCartItem = (item) => {
     setEditingCartId(item.cartId);
@@ -359,6 +361,7 @@ function KioskFlow() {
       <KioskOrder
         onHesitationStateChange={handleHesitationUiState}
         onStepChange={setOrderStep}
+        onHome={handleHome}
         selectedBaseMenu={selectedBaseMenu}
         isEditing={editTarget === "MENU"}
         editDraft={editDraft}
@@ -468,12 +471,7 @@ function KioskFlow() {
         onHesitationStateChange={handleHesitationUiState}
         onBack={() => goToFrame(0)}
         onHome={handleHome}
-        onComplete={() => {
-          setCart([]);
-
-          finishSession("payment_complete");
-          window.location.replace("/");
-        }}
+        onComplete={() => returnToHome("payment_complete")}
       />
     );
   }

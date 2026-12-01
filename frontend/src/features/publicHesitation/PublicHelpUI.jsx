@@ -16,7 +16,7 @@ export default function PublicHelpUI({ rootRef }) {
   const content = getPublicHelpContent(help.helpKey);
   const level = Math.max(1, Math.min(3, help.level));
   usePublicHelpHighlight({ rootRef, targetId: help.highlightTargetId, enabled: show, level });
-  useHelpPanelPosition(rootRef, panelRef, show, '[data-public-help-level]');
+  useHelpPanelPosition(rootRef, panelRef, show);
 
   useEffect(() => {
     if (show && ['manualRequest', 'manualExpansion'].includes(help.reason)) titleRef.current?.focus({ preventScroll: true });
@@ -50,18 +50,18 @@ export default function PublicHelpUI({ rootRef }) {
     requestAnimationFrame(() => launcherRef.current?.focus({ preventScroll: true }));
   }
   return <div className={`public-help-ui ${show ? "public-help-ui--visible" : ""}`} data-hesitation-ignore>
-    <div className="public-help-spacer" aria-hidden="true" />
+    <div className="help-panel-spacer" aria-hidden="true" />
     {!show && <button ref={launcherRef} className="public-help-launcher" type="button" onClick={() => openHelp()}>
       <span aria-hidden="true">?</span> 화면 도움 받기
     </button>}
-    {show && <section ref={panelRef} className={`public-help-panel public-help-panel--${level}`}
+    {show && <section ref={panelRef} className={`help-panel public-help-panel public-help-panel--${level}${level === 3 ? " help-panel--detailed" : ""}`}
       aria-label={`${level}단계 공공서비스 도움`}>
       <div className="public-help-heading">
         <span className="public-help-badge">{level}단계</span>
         <h2 ref={titleRef} tabIndex={-1}>{content.title}</h2>
         <button type="button" className="public-help-close" aria-label="도움 닫기" onClick={dismiss}>×</button>
       </div>
-      <div id="public-context-help-text" aria-live="polite" aria-atomic="true">
+      <div id="public-context-help-text" aria-live="polite" aria-atomic="true" tabIndex={0}>
         {level < 3 && <p className="public-help-short">{content.short}</p>}
         {level === 2 && <p className="public-help-explanation">{content.explanation}</p>}
         {level === 3 && <AIHelpPanel key={JSON.stringify([screenVisitId,help.helpKey,help.highlightTargetId])}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { orderSteps } from "./orderOptions";
 import "./KioskOptions.css";
+import KioskHomeLogo from "./KioskHomeLogo";
 import { KIOSK_SCREEN_IDS } from "../../features/hesitation/kioskHesitationConfig";
 import { emitKioskHesitation } from "../../features/hesitation/kioskHesitationEvents";
 import { API_BASE_URL } from "../../apiBase";
@@ -141,7 +142,7 @@ export default function KioskOptions({
     <div className="kiosk-page order-page">
       {/* 상단 */}
       <header className="header order-header">
-        <span className="logo">ADAPTI</span>
+        <KioskHomeLogo onHome={onHome} />
 
         <span className="menu-name">{selectedMenu?.name}</span>
 

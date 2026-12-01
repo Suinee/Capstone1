@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../apiBase";
 import "./KioskOrder.css";
+import KioskHomeLogo from "./KioskHomeLogo";
 import { KIOSK_SCREEN_IDS } from "../../features/hesitation/kioskHesitationConfig";
 import { emitKioskHesitation } from "../../features/hesitation/kioskHesitationEvents";
 
@@ -8,6 +9,7 @@ function KioskOrder({
   selectedBaseMenu,
   onSelect,
   onCancel,
+  onHome,
 
   isEditing = false,
   editDraft,
@@ -116,6 +118,9 @@ function KioskOrder({
   if (loading) {
     return (
       <div className="kiosk-page">
+        <header className="header">
+          <KioskHomeLogo onHome={onHome} />
+        </header>
         <p className="status-message">메뉴를 불러오는 중입니다...</p>
       </div>
     );
@@ -124,6 +129,9 @@ function KioskOrder({
   if (error) {
     return (
       <div className="kiosk-page">
+        <header className="header">
+          <KioskHomeLogo onHome={onHome} />
+        </header>
         <p className="status-message error-message">{error}</p>
       </div>
     );
@@ -137,7 +145,7 @@ function KioskOrder({
     return (
       <div className="kiosk-page">
         <header className="header">
-          <span className="logo">ADAPTI</span>
+          <KioskHomeLogo onHome={onHome} />
 
           <span className="menu-name">
             {selectedBaseMenu?.name
@@ -284,7 +292,7 @@ function KioskOrder({
   return (
     <div className="kiosk-page">
       <header className="header">
-        <span className="logo">ADAPTI</span>
+        <KioskHomeLogo onHome={onHome} />
 
         <span className="menu-name">{burgerName} 세트</span>
       </header>

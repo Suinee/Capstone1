@@ -43,7 +43,7 @@ function App() {
         />
 
         <Route path="/admin/menu" element={<HesitationProvider domain="page" staticPage="app:admin"><AdminMenu /></HesitationProvider>} />
-        <Route element={<FinanceHelpLayout />}>
+        <Route element={<ExperimentBoundary service="finance"><FinanceHelpLayout /></ExperimentBoundary>}>
           <Route path="/financial-service" element={<FinanceHome />} />
           <Route path="/financial-service/accounts" element={<AccountsFlow />} />
           <Route path="/financial-service/transfer" element={<TransferFlow />} />

@@ -28,6 +28,7 @@ export default function HesitationProvider({
   automaticHelp = true,
   staticPage,
   domain = "kiosk",
+  experimentService = domain,
   resolveHelp = resolveKioskHelp,
   HelpComponent = KioskHelpUI,
 }) {
@@ -40,7 +41,7 @@ export default function HesitationProvider({
     createScoreEngine({
       config,
       evaluate,
-      experiment: experimentContext?.experiment?.service === domain ? experimentContext.experiment : null,
+      experiment: experimentContext?.experiment?.service === experimentService ? experimentContext.experiment : null,
     }),
   );
 
@@ -279,6 +280,7 @@ export default function HesitationProvider({
         {children}
 
         {!snapshot.measuring && snapshot.screenVisitId && <PageAiHelp
+          rootRef={rootRef}
           key={snapshot.screenVisitId + snapshot.task.phase}
           page={staticPage ?? (snapshot.task.context.paymentPhase ? "kiosk:payment-status"
             : snapshot.task.phase === "done" && snapshot.screenId?.endsWith(":apply") ? "public:receipt"

@@ -1,4 +1,5 @@
 .kiosk-payment-status-page {
+  position: relative;
   box-sizing: border-box;
 
   width: 1080px;
@@ -153,6 +154,23 @@
   padding-top: 72px;
   font-size: clamp(15px, 2vw, 21px);
   color: #8e7b6b;
+  line-height: 1.6;
+}
+
+.kiosk-payment-home-button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.kiosk-payment-home-button:focus-visible {
+  outline: 3px solid #214b9b;
+  outline-offset: -6px;
 }
 
 .kiosk-payment-bottom-accent {

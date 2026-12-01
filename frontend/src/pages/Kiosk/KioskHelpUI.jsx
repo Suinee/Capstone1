@@ -62,8 +62,7 @@ export default function KioskHelpUI({ rootRef, getContent = getKioskHelpContent 
     enabled: showHelp,
     level,
   });
-  useHelpPanelPosition(rootRef, panelRef, showHelp,
-    '[data-kiosk-help-level]:not([data-kiosk-help-kind="group"] *)');
+  useHelpPanelPosition(rootRef, panelRef, showHelp);
 
   const handleScreenHelp = () => {
     setDialogMode(null);
@@ -92,6 +91,7 @@ export default function KioskHelpUI({ rootRef, getContent = getKioskHelpContent 
 
   return (
     <div className="kiosk-help-ui" data-hesitation-ignore>
+      <div className="help-panel-spacer" aria-hidden="true" />
       {!showHelp && dialogMode === null && (
         <button type="button" className="public-help-launcher" onClick={() => openHelp(3)}>AI 상세 도움</button>
       )}
@@ -138,7 +138,7 @@ export default function KioskHelpUI({ rootRef, getContent = getKioskHelpContent 
       {showHelp && (
         <section
           ref={panelRef}
-          className={`kiosk-help-panel kiosk-help-panel--level-${level}`}
+          className={`help-panel kiosk-help-panel kiosk-help-panel--level-${level}${level === 3 ? " help-panel--detailed" : ""}`}
           aria-label={`${level}단계 도움 안내`}
         >
           <div className="kiosk-help-heading">
@@ -147,7 +147,7 @@ export default function KioskHelpUI({ rootRef, getContent = getKioskHelpContent 
             <h2>{level === 3 ? "상세 도움" : content.title}</h2>
           </div>
 
-          <div id="kiosk-context-help-text" aria-live="polite">
+          <div id="kiosk-context-help-text" aria-live="polite" tabIndex={0}>
             {level < 3 ? (
               <p>{content.levels[level - 1]}</p>
             ) : (

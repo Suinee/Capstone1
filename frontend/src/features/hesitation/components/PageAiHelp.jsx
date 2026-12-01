@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import useHesitation from "../useHesitation.js";
 import AIHelpPanel from "./AIHelpPanel.jsx";
+import useHelpPanelPosition from "../useHelpPanelPosition.js";
 
 const instructions = {
   "app:home": "체험할 서비스를 선택해 주세요.",
@@ -17,13 +18,16 @@ const instructions = {
 };
 
 // 안내·완료 페이지에서는 참여자가 요청했을 때만 3단계 도움을 연다.
-export default function PageAiHelp({ page }) {
+export default function PageAiHelp({ page, rootRef }) {
   const [open, setOpen] = useState(false);
+  const panelRef = useRef(null);
   const { sessionId, screenVisitId } = useHesitation();
+  useHelpPanelPosition(rootRef, panelRef, open);
   if (!screenVisitId || !instructions[page]) return null;
   return <aside className="public-help-ui page-ai-help" data-hesitation-ignore>
-    {open ? <section className="public-help-panel" aria-label="3단계 화면 도움">
-      <div aria-live="polite"><AIHelpPanel context={{sessionId, screenVisitId, screenId:page,
+    <div className="help-panel-spacer" aria-hidden="true" />
+    {open ? <section ref={panelRef} className="help-panel public-help-panel help-panel--detailed" aria-label="3단계 화면 도움">
+      <div aria-live="polite" tabIndex={0}><AIHelpPanel context={{sessionId, screenVisitId, screenId:page,
         targetId:"screen", guideKey:page, recentSignals:[]}} fallbackText={instructions[page]} /></div>
       <button type="button" onClick={() => setOpen(false)}>닫기</button>
     </section> : <button type="button" className="public-help-launcher" onClick={() => setOpen(true)}>AI 화면 도움</button>}

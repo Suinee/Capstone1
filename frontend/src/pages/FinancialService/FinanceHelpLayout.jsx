@@ -21,7 +21,7 @@ export default function FinanceHelpLayout() {
   }
 
   return (
-    <HesitationProvider domain="financial-service" resolveHelp={resolveFinanceHelp} HelpComponent={FinanceHelpUI}>
+    <HesitationProvider domain="financial-service" experimentService="finance" resolveHelp={resolveFinanceHelp} HelpComponent={FinanceHelpUI}>
       <Outlet context={{ accounts, totalBalance, transfer }} />
     </HesitationProvider>
   );

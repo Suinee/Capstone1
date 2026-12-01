@@ -8,15 +8,22 @@ import "./ExperimentSetup.css";
 export default function ExperimentSetup({ service: requiredService, destination }) {
   const [params] = useSearchParams();
   const requestedService = params.get("service");
+  const { experiment, settingsByService, startExperiment } = useExperiment();
   const [selectedService, setSelectedService] = useState(
-    Object.hasOwn(EXPERIMENT_SERVICES, requestedService) ? requestedService : "kiosk",
+    Object.hasOwn(EXPERIMENT_SERVICES, requestedService) ? requestedService : experiment?.service ?? "kiosk",
   );
   const service = requiredService ?? selectedService;
-  const [mode, setMode] = useState("");
-  const [dataset, setDataset] = useState("practice");
+  const [mode, setMode] = useState(settingsByService[service]?.mode ?? "");
+  const [dataset, setDataset] = useState(settingsByService[service]?.dataset ?? "practice");
   const [error, setError] = useState("");
-  const { experiment, startExperiment } = useExperiment();
   const navigate = useNavigate();
+
+  function selectService(nextService) {
+    setSelectedService(nextService);
+    setMode(settingsByService[nextService]?.mode ?? "");
+    setDataset(settingsByService[nextService]?.dataset ?? "practice");
+    setError("");
+  }
 
   function start(event) {
     event.preventDefault();
@@ -34,8 +41,9 @@ export default function ExperimentSetup({ service: requiredService, destination 
       <p className="experiment-setup__eyebrow">서비스 체험 설정</p>
       <h1>실험 모드를 선택해 주세요</h1>
       <p className="experiment-setup__intro">같은 화면에서 자동 도움 제공 여부를 비교합니다. 시작 후에는 선택한 조건이 유지됩니다.</p>
-      {experiment && <p className="experiment-setup__previous">
-        이전 설정: {EXPERIMENT_SERVICES[experiment.service].label} · {EXPERIMENT_MODES[experiment.mode].label}
+      {settingsByService[service] && <p className="experiment-setup__previous" role="status">
+        저장된 설정: {EXPERIMENT_SERVICES[service].label} · {EXPERIMENT_MODES[settingsByService[service].mode].label}
+        {" · "}{settingsByService[service].dataset === "study" ? "사용자 실험" : "연습·개발 확인"}
         <br />시작하기를 누르면 새 실험으로 기록합니다.
       </p>}
       <form onSubmit={start}>
@@ -45,7 +53,7 @@ export default function ExperimentSetup({ service: requiredService, destination 
             <div className="experiment-setup__services">
               {Object.entries(EXPERIMENT_SERVICES).map(([id, item]) => <label key={id}>
                 <input type="radio" name="service" value={id} checked={service === id}
-                  onChange={() => setSelectedService(id)} />{item.label}
+                  onChange={() => selectService(id)} />{item.label}
               </label>)}
             </div>}
         </fieldset>
@@ -66,7 +74,7 @@ export default function ExperimentSetup({ service: requiredService, destination 
           <label>기록 용도 <select value={dataset} onChange={event => setDataset(event.target.value)}>
             <option value="practice">연습·개발 확인</option><option value="study">사용자 실험</option>
           </select></label>
-          <p>신청·주문 조작 화면에 들어가면 과제 측정이 시작됩니다. 연습 기록은 기본 RESULT 집계에서 제외합니다.</p>
+          <p>서비스 조작 화면에 들어가면 측정이 시작됩니다. 연습 기록은 기본 RESULT 집계에서 제외합니다.</p>
           <strong>두 모드의 공통 조건</strong>
           <ul><li>행동과 망설임 판단 결과를 동일하게 기록합니다.</li>
             <li>필요할 때 도움 버튼을 눌러 안내를 받을 수 있습니다.</li></ul>

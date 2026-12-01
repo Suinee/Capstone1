@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../apiBase";
 import "./KioskMenu.css";
+import KioskHomeLogo from "./KioskHomeLogo";
 import { KIOSK_SCREEN_IDS } from "../../features/hesitation/kioskHesitationConfig";
 import { emitKioskHesitation } from "../../features/hesitation/kioskHesitationEvents";
 
@@ -12,6 +13,7 @@ function KioskMenu({
   onPayment,
   onEditCartItem,
   onRemoveCartItem,
+  onHome,
   onHesitationStateChange,
 }) {
   // 현재 선택한 카테고리
@@ -104,7 +106,7 @@ function KioskMenu({
     <div className="kiosk-page kiosk-menu-page">
       {/* 상단 */}
       <header className="header">
-        <span className="logo">ADAPTI</span>
+        <KioskHomeLogo onHome={onHome} />
         <span className="menu-name">메뉴 선택</span>
       </header>
 

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./KioskSettlement.css";
 import "./KioskSettlementFlow.css";
+import KioskHomeLogo from "./KioskHomeLogo";
 import { KIOSK_SCREEN_IDS } from "../../features/hesitation/kioskHesitationConfig";
 import { emitKioskHesitation } from "../../features/hesitation/kioskHesitationEvents";
 import useHesitation from "../../features/hesitation/useHesitation";
@@ -23,7 +24,15 @@ function KioskSettlement({
   const [phase, setPhase] = useState("select");
   const [queueNumber, setQueueNumber] = useState(null);
   const [secondsLeft, setSecondsLeft] = useState(10);
-  const onCompleteRef = useRef(onComplete);
+  const onCompleteRef = useRef(onComplete ?? onHome);
+
+  const returnToHome = useCallback(() => {
+    if (onCompleteRef.current) {
+      onCompleteRef.current();
+    } else {
+      window.location.replace("/");
+    }
+  }, []);
 
   useEffect(() => {
     // select만 측정; processing과 complete는 확실히 감지 중단
@@ -40,8 +49,8 @@ function KioskSettlement({
 
   // 타이머를 재시작하지 않고 최신 완료 콜백만 참조합니다.
   useEffect(() => {
-    onCompleteRef.current = onComplete;
-  }, [onComplete]);
+    onCompleteRef.current = onComplete ?? onHome;
+  }, [onComplete, onHome]);
 
   const handlePaymentSelect = () => {
     if (phase !== "select") return; // 연속 클릭 방지
@@ -75,24 +84,26 @@ function KioskSettlement({
   useEffect(() => {
     if (phase !== "complete") return;
 
+    // 화면 위의 도움 UI나 바깥 여백도 완료 후에는 한 번의 터치로 복귀합니다.
+    const handleScreenClick = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      returnToHome();
+    };
+    document.addEventListener("click", handleScreenClick, true);
+
     const intervalId = window.setInterval(() => {
       setSecondsLeft((prev) => Math.max(0, prev - 1));
     }, 1000);
 
-    const timerId = window.setTimeout(() => {
-      if (onCompleteRef.current) {
-        onCompleteRef.current();
-      } else {
-        // KioskFlow에서 onComplete를 전달하지 않은 경우에도 홈으로 이동
-        window.location.replace("/");
-      }
-    }, 10000);
+    const timerId = window.setTimeout(returnToHome, 10000);
 
     return () => {
+      document.removeEventListener("click", handleScreenClick, true);
       window.clearInterval(intervalId);
       window.clearTimeout(timerId);
     };
-  }, [phase]);
+  }, [phase, returnToHome]);
 
   if (phase === "processing") {
     return (
@@ -170,11 +181,20 @@ function KioskSettlement({
             </p>
           </section>
 
-          <p className="kiosk-payment-redirect-message">
-            {secondsLeft}초 후 메인 화면으로 자동 이동합니다.
-          </p>
+          <div className="kiosk-payment-redirect-message">
+            <p id="kiosk-payment-touch-message">
+              화면을 터치하면 메인으로 돌아갑니다
+            </p>
+            <p>{secondsLeft}초 후 메인 화면으로 자동 이동합니다.</p>
+          </div>
         </main>
         <div className="kiosk-payment-bottom-accent" aria-hidden="true" />
+        <button
+          type="button"
+          className="kiosk-payment-home-button"
+          aria-labelledby="kiosk-payment-touch-message"
+          onClick={returnToHome}
+        />
       </div>
     );
   }
@@ -183,7 +203,7 @@ function KioskSettlement({
   return (
     <div className="kiosk-settlement-page">
       <header className="kiosk-settlement-header">
-        <div className="kiosk-brand">ADAPTI</div>
+        <KioskHomeLogo onHome={onHome} className="kiosk-brand" />
       </header>
 
       <main className="kiosk-settlement-content">

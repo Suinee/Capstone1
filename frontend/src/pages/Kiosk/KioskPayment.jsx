@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "./KioskPayment.css";
+import KioskHomeLogo from "./KioskHomeLogo";
 import { KIOSK_SCREEN_IDS } from "../../features/hesitation/kioskHesitationConfig";
 import { emitKioskHesitation } from "../../features/hesitation/kioskHesitationEvents";
 import useHesitation from "../../features/hesitation/useHesitation";
@@ -94,7 +95,7 @@ function KioskPayment({
   return (
     <div className="kiosk-payment-page">
       <header className="kiosk-payment-header">
-        <div className="kiosk-brand">ADAPTI</div>
+        <KioskHomeLogo onHome={onHome} className="kiosk-brand" />
 
         {selectedMenu?.category === "BURGER" && (
           <button

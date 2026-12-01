@@ -1,0 +1,60 @@
+:root {
+  --help-panel-inset: 24px;
+}
+
+.help-panel {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: var(--help-panel-inset);
+  bottom: var(--help-panel-inset);
+  box-sizing: border-box;
+  width: min(580px, calc(100vw - 2 * var(--help-panel-inset)));
+  max-height: min(65dvh, calc(100dvh - 2 * var(--help-panel-inset)));
+  height: auto;
+  overflow: hidden;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 제목과 닫기/진행 버튼은 남겨 두고, 긴 본문만 안에서 스크롤한다. */
+.help-panel > [aria-live] {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.help-panel > :not([aria-live]) { flex-shrink: 0; }
+.help-panel > [aria-live]::-webkit-scrollbar { width: 12px; }
+.help-panel > [aria-live]::-webkit-scrollbar-track { background: #e8edf3; border-radius: 6px; }
+.help-panel > [aria-live]::-webkit-scrollbar-thumb { background: #7a8a9e; border: 3px solid #e8edf3; border-radius: 6px; }
+
+.help-panel-spacer {
+  height: var(--help-panel-clearance, 88px);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.help-panel--detailed {
+  width: min(680px, calc(100vw - 2 * var(--help-panel-inset)));
+  padding: 28px;
+}
+
+.help-panel--detailed [aria-live] :is(p, ol, li) {
+  font-size: clamp(28px, 2.3vw, 34px);
+  font-weight: 800;
+  line-height: 1.8;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+
+.help-panel--detailed [aria-live] ol { padding-inline-start: 1.5em; }
+.help-panel--detailed [aria-live] li { margin-block: 0.6em; }
+.help-panel--detailed .kiosk-help-note { color: #354458; }
+
+@media (max-width: 600px) {
+  :root { --help-panel-inset: 16px; }
+  .help-panel--detailed { padding: 22px; }
+}

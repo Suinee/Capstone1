@@ -242,7 +242,7 @@ function App() {
                         }
 
                         if (service.title === "금융서비스") {
-                          navigate("/financial-service");
+                          navigate("/experiment?service=finance");
                         }
                       }}
                     >
