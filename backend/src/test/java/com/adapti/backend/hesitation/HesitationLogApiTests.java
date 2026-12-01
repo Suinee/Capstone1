@@ -171,7 +171,20 @@ class HesitationLogApiTests {
         assertEquals(200, summary.statusCode());
         int simulatedCount = 0;
         for (JsonNode row : json(summary)) simulatedCount += row.get("simulatedCount").intValue();
-        assertEquals(480, simulatedCount);
+        assertEquals(960, simulatedCount);
+        for (String task : java.util.List.of("resident-registration", "family-relationship", "tax-payment")) {
+            for (String mode : java.util.List.of("baseline", "adaptive")) {
+                boolean found = false;
+                for (JsonNode row : json(summary)) {
+                    if (task.equals(row.path("taskCode").asText()) && mode.equals(row.path("mode").asText())) {
+                        assertEquals(80, row.path("simulatedCount").intValue());
+                        assertTrue(row.path("interrupted").intValue() > 0);
+                        found = true;
+                    }
+                }
+                assertTrue(found, task + " / " + mode);
+            }
+        }
 
         var trends = client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port
             + "/api/results/trends?dataset=study&taskCode=finance-transfer")).GET().build(), HttpResponse.BodyHandlers.ofString());
