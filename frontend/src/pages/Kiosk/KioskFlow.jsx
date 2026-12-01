@@ -16,6 +16,7 @@ import KioskOrder from "./KioskOrder";
 import KioskOptions from "./KioskOptions";
 import KioskPayment from "./KioskPayment";
 import KioskSettlement from "./KioskSettlement";
+import { addCartItem, updateCartItem } from "./cart.js";
 
 function KioskFlow() {
   const [frame, setFrame] = useState(0);
@@ -109,7 +110,8 @@ function KioskFlow() {
   // 장바구니에서 현재 수정 중인 주문의 ID
   const [editingCartId, setEditingCartId] = useState(null);
 
-  const returnToHome = (reason) => {
+  // '처음으로'는 장바구니와 세션을 유지하고 선택 중인 주문만 초기화한다.
+  const handleRestart = () => {
     setSelectedBaseMenu(null);
     setSelectedMenu(null);
     setSelectedSide(null);
@@ -117,9 +119,14 @@ function KioskFlow() {
     setEditingCartId(null);
     setEditTarget(null);
     setEditDraft(null);
+    setOrderStep("TYPE");
 
-    setCart([]);
     goToFrame(0);
+  };
+
+  const returnToHome = (reason) => {
+    handleRestart();
+    setCart([]);
 
     finishSession(reason);
     window.location.replace("/");
@@ -149,46 +156,19 @@ function KioskFlow() {
   };
 
   // 장바구니 수정 취소
-  const handleCancelCartEdit = () => {
-    setEditingCartId(null);
-    setEditTarget(null);
-    setEditDraft(null);
-
-    setSelectedBaseMenu(null);
-    setSelectedMenu(null);
-    setSelectedSide(null);
-    setSelectedDrink(null);
-
-    // 장바구니가 있는 메뉴 선택 화면으로 복귀
-    goToFrame(0);
-  };
+  const handleCancelCartEdit = handleRestart;
 
   // 사이드 / 음료 단독 장바구니 추가
   const handleAddSimpleMenu = (menu) => {
     const newItem = {
-      cartId: crypto.randomUUID(),
-
       selectedMenu: menu,
       selectedSide: null,
       selectedDrink: null,
 
       quantity: 1,
-      totalPrice: menu.price,
     };
 
-    setCart((prev) => {
-      const existing = prev.find(
-        (item) => item.selectedMenu.menuId === menu.menuId,
-      );
-      if (!existing) return [...prev, newItem];
-
-      const quantity = existing.quantity + 1;
-      return prev.map((item) =>
-        item.cartId === existing.cartId
-          ? { ...item, quantity, totalPrice: quantity * item.selectedMenu.price }
-          : item,
-      );
-    });
+    setCart((prev) => addCartItem(prev, newItem));
     // 사이드/음료 단독 주문: 화면 이동 없이 선택과 장바구니 추가 완료
     emitKioskHesitation("CART_ADDED", {
       screenId: KIOSK_SCREEN_IDS.MENU,
@@ -208,25 +188,10 @@ function KioskFlow() {
 
     if (editingCartId !== null) {
       // 기존 장바구니 주문을 수정
-      setCart((prev) =>
-        prev.map((item) =>
-          item.cartId === editingCartId
-            ? {
-                ...order,
-                cartId: item.cartId,
-              }
-            : item,
-        ),
-      );
+      setCart((prev) => updateCartItem(prev, editingCartId, order));
     } else {
       // 새 주문을 장바구니에 추가
-      setCart((prev) => [
-        ...prev,
-        {
-          ...order,
-          cartId: crypto.randomUUID(),
-        },
-      ]);
+      setCart((prev) => addCartItem(prev, order));
     }
 
     emitKioskHesitation(
@@ -392,6 +357,7 @@ function KioskFlow() {
     return (
       <KioskOptions
         key="side-options-step"
+        onRestart={handleRestart}
         onHesitationStateChange={handleHesitationUiState}
         frame={2}
         selectedMenu={selectedMenu}
@@ -419,6 +385,7 @@ function KioskFlow() {
     return (
       <KioskOptions
         key="drink-options-step"
+        onRestart={handleRestart}
         onHesitationStateChange={handleHesitationUiState}
         frame={3}
         selectedMenu={selectedMenu}
@@ -447,6 +414,7 @@ function KioskFlow() {
 
     return (
       <KioskPayment
+        onRestart={handleRestart}
         onHesitationStateChange={handleHesitationUiState}
         selectedMenu={selectedMenu}
         selectedSide={selectedSide}
@@ -468,6 +436,8 @@ function KioskFlow() {
   if (frame === 5) {
     return (
       <KioskSettlement
+        onRestart={handleRestart}
+        cart={cart}
         onHesitationStateChange={handleHesitationUiState}
         onBack={() => goToFrame(0)}
         onHome={handleHome}

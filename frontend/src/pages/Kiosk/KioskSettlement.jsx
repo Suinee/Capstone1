@@ -14,8 +14,10 @@ const paymentMethods = [
 
 // UI 시연용: 실제 결제 승인이나 대기번호 서버 발급은 하지 않습니다.
 function KioskSettlement({
+  cart = [],
   onBack,
   onHome,
+  onRestart,
   onComplete,
   onHesitationStateChange,
 }) {
@@ -25,6 +27,8 @@ function KioskSettlement({
   const [queueNumber, setQueueNumber] = useState(null);
   const [secondsLeft, setSecondsLeft] = useState(10);
   const onCompleteRef = useRef(onComplete ?? onHome);
+  const cartTotal = cart.reduce((sum, item) => sum + item.totalPrice, 0);
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const returnToHome = useCallback(() => {
     if (onCompleteRef.current) {
@@ -234,6 +238,28 @@ function KioskSettlement({
           ))}
         </div>
 
+        <section className="settlement-order-summary" aria-label="결제 주문 내역">
+          <h2>주문 내역 <span>{cartCount}개</span></h2>
+          <ul className="settlement-order-items">
+            {cart.map((item) => (
+              <li className="settlement-order-item" key={item.cartId}>
+                <div className="settlement-order-info">
+                  <strong>{item.selectedMenu.name}</strong>
+                  {(item.selectedSide || item.selectedDrink) && (
+                    <span>{[item.selectedSide?.name, item.selectedDrink?.name].filter(Boolean).join(" · ")}</span>
+                  )}
+                </div>
+                <span className="settlement-order-quantity">{item.quantity}개</span>
+                <strong>{item.totalPrice.toLocaleString("ko-KR")}원</strong>
+              </li>
+            ))}
+          </ul>
+          <div className="settlement-order-total">
+            <span>총 결제 금액</span>
+            <strong>{cartTotal.toLocaleString("ko-KR")}원</strong>
+          </div>
+        </section>
+
         <button
           type="button"
           className="settlement-back-button"
@@ -249,7 +275,7 @@ function KioskSettlement({
           type="button"
           className="common-button secondary-btn"
           data-hesitation-id="payment-home"
-          onClick={onHome}
+          onClick={onRestart}
         >
           처음으로
         </button>

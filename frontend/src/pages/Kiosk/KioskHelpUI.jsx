@@ -3,6 +3,7 @@ import useHesitation from "../../features/hesitation/useHesitation";
 import { getKioskHelpContent } from "../../features/hesitation/helpContent";
 import useKioskHelpHighlight from "../../features/hesitation/useKioskHelpHighlight";
 import useHelpPanelPosition from "../../features/hesitation/useHelpPanelPosition";
+import useHelpTextScale from "../../features/hesitation/useHelpTextScale";
 import AIHelpPanel from "../../features/hesitation/components/AIHelpPanel";
 import "./KioskHelpUI.css";
 
@@ -62,7 +63,8 @@ export default function KioskHelpUI({ rootRef, getContent = getKioskHelpContent 
     enabled: showHelp,
     level,
   });
-  useHelpPanelPosition(rootRef, panelRef, showHelp);
+  useHelpPanelPosition(rootRef, panelRef, showHelp, level === 3);
+  useHelpTextScale(rootRef, showHelp && level === 3);
 
   const handleScreenHelp = () => {
     setDialogMode(null);

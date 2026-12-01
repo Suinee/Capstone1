@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { findPublicTarget } from './resolvePublicHelp.js';
 
 export default function usePublicHelpHighlight({ rootRef, targetId, enabled, level }) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root || !enabled || !targetId) return;
     let restore = () => {};

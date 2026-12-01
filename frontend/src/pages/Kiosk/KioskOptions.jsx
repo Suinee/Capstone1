@@ -57,6 +57,7 @@ export default function KioskOptions({
   onSelect,
   onCancel,
   onHome,
+  onRestart,
   onNext,
 
   isEditing = false,
@@ -233,7 +234,7 @@ export default function KioskOptions({
               <button
                 className="order-navigation-button"
                 data-hesitation-id="options-home"
-                onClick={onHome}
+                onClick={onRestart}
               >
                 처음으로
               </button>

@@ -4,7 +4,9 @@ import { getPublicHelpContent } from './publicHelpContent.js';
 import { findPublicTarget } from './resolvePublicHelp.js';
 import usePublicHelpHighlight from './usePublicHelpHighlight.js';
 import useHelpPanelPosition from '../hesitation/useHelpPanelPosition.js';
+import useHelpTextScale from '../hesitation/useHelpTextScale.js';
 import AIHelpPanel from '../hesitation/components/AIHelpPanel.jsx';
+import HelpStaffDialog from '../hesitation/components/HelpStaffDialog.jsx';
 import './PublicHelpUI.css';
 
 export default function PublicHelpUI({ rootRef }) {
@@ -12,11 +14,13 @@ export default function PublicHelpUI({ rootRef }) {
   const panelRef = useRef(null);
   const titleRef = useRef(null);
   const launcherRef = useRef(null);
+  const staffDialogRef = useRef(null);
   const show = measuring && help.status === 'visible' && help.screenVisitId === screenVisitId;
   const content = getPublicHelpContent(help.helpKey);
   const level = Math.max(1, Math.min(3, help.level));
   usePublicHelpHighlight({ rootRef, targetId: help.highlightTargetId, enabled: show, level });
-  useHelpPanelPosition(rootRef, panelRef, show);
+  useHelpPanelPosition(rootRef, panelRef, show, level === 3);
+  useHelpTextScale(rootRef, show && level === 3);
 
   useEffect(() => {
     if (show && ['manualRequest', 'manualExpansion'].includes(help.reason)) titleRef.current?.focus({ preventScroll: true });
@@ -49,7 +53,12 @@ export default function PublicHelpUI({ rootRef }) {
     closeHelp();
     requestAnimationFrame(() => launcherRef.current?.focus({ preventScroll: true }));
   }
+  function callStaff() {
+    closeHelp();
+    staffDialogRef.current?.showModal();
+  }
   return <div className={`public-help-ui ${show ? "public-help-ui--visible" : ""}`} data-hesitation-ignore>
+    <HelpStaffDialog dialogRef={staffDialogRef} />
     <div className="help-panel-spacer" aria-hidden="true" />
     {!show && <button ref={launcherRef} className="public-help-launcher" type="button" onClick={() => openHelp()}>
       <span aria-hidden="true">?</span> 화면 도움 받기
@@ -74,6 +83,10 @@ export default function PublicHelpUI({ rootRef }) {
         {level < 3 && <button type="button" className="public-help-more" onClick={expandHelp}>
           {level === 1 ? '설명 더 보기' : '순서대로 보기'}
         </button>}
+        {level === 3 && <>
+          <button type="button" onClick={callStaff}>직원 호출</button>
+          <button type="button" onClick={dismiss}>닫기</button>
+        </>}
       </div>
     </section>}
   </div>;

@@ -4,6 +4,7 @@ import KioskHomeLogo from "./KioskHomeLogo";
 import { KIOSK_SCREEN_IDS } from "../../features/hesitation/kioskHesitationConfig";
 import { emitKioskHesitation } from "../../features/hesitation/kioskHesitationEvents";
 import useHesitation from "../../features/hesitation/useHesitation";
+import { getOrderTotalPrice } from "./cart.js";
 
 function KioskPayment({
   selectedMenu,
@@ -12,6 +13,7 @@ function KioskPayment({
   onCancel,
   onAddMenu,
   onHome,
+  onRestart,
 
   onChangeMenu,
   onChangeSide,
@@ -82,15 +84,9 @@ function KioskPayment({
     },
   ].filter((data) => data.item);
 
-  const isSet = selectedMenu?.menuType === "SET";
-
-  const totalPrice =
-    (Number(selectedMenu?.price ?? 0) +
-      (selectedMenu?.menuType === "SET"
-        ? Number(selectedSide?.setExtraPrice ?? 0) +
-          Number(selectedDrink?.setExtraPrice ?? 0)
-        : 0)) *
-    quantity;
+  const totalPrice = getOrderTotalPrice({
+    selectedMenu, selectedSide, selectedDrink, quantity,
+  });
 
   return (
     <div className="kiosk-payment-page">
@@ -200,7 +196,7 @@ function KioskPayment({
           type="button"
           className="common-button secondary-btn"
           data-hesitation-id="review-home"
-          onClick={onHome}
+          onClick={onRestart}
         >
           처음으로
         </button>

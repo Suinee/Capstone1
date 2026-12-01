@@ -1,8 +1,8 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 
 // 기존 버튼을 그대로 강조하므로 클릭 핸들러를 복제하지 않습니다.
 export default function useKioskHelpHighlight({ rootRef, targetId, enabled, level }) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root || !enabled || !targetId) return;
     const selector = "[data-hesitation-id], [data-hesitation-target]";
@@ -26,7 +26,7 @@ export default function useKioskHelpHighlight({ rootRef, targetId, enabled, leve
         description: element.getAttribute("aria-describedby"),
       }));
       for (const element of marked) {
-        element.setAttribute("data-kiosk-help-level", String(Math.min(level, 2)));
+        element.setAttribute("data-kiosk-help-level", String(level));
         element.setAttribute("data-kiosk-help-kind", element === target && group ? "group" : "button");
         if (element.matches("button, input")) {
           const ids = new Set((element.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean));

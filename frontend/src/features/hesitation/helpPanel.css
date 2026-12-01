@@ -20,6 +20,7 @@
 
 /* 제목과 닫기/진행 버튼은 남겨 두고, 긴 본문만 안에서 스크롤한다. */
 .help-panel > [aria-live] {
+  flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
@@ -41,6 +42,31 @@
   width: min(680px, calc(100vw - 2 * var(--help-panel-inset)));
   padding: 28px;
 }
+
+/* 본문만 줄여서 스크롤하고, 제목과 조작 버튼은 항상 남깁니다. */
+.help-panel.help-panel--detailed {
+  padding: 20px;
+}
+
+.help-panel--detailed :is(.kiosk-help-panel-actions, .public-help-actions) {
+  flex-shrink: 0;
+  margin-top: 12px;
+}
+
+.help-staff-dialog {
+  margin: auto;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  padding: 28px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  color: #12354b;
+}
+
+.help-staff-dialog::backdrop { background: rgb(0 0 0 / 40%); }
+.help-staff-dialog p { margin-block: 16px; }
 
 .help-panel--detailed [aria-live] :is(p, ol, li) {
   font-size: clamp(28px, 2.3vw, 34px);

@@ -1,0 +1,73 @@
+/* 기본 폰트/굵기를 보존하고, 각 요소의 기본 글자 크기에만 배율을 적용합니다. */
+[data-help-text-scale="3"] .help-panel-spacer {
+  display: none;
+}
+
+/* 원래 화면 높이와 스크롤을 유지하고, 목록 안에서 마지막 항목을 안내창 위로 올릴 여유만 둡니다. */
+[data-help-text-scale="3"] :is(.menu-grid, .order-products, .fin-main, .fin-acc-main, .fin-card-main, .fin-loan-main, .fin-home-main) {
+  scroll-padding-bottom: var(--help-panel-clearance, 0px);
+}
+
+[data-help-text-scale="3"] :is(.menu-grid, .order-products, .fin-main, .fin-acc-main, .fin-card-main, .fin-loan-main, .fin-home-main, .ps-page, .fr-page, .tp-page, .mir-page)::after {
+  content: "";
+  display: block;
+  height: var(--help-panel-clearance, 0px);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+[data-help-text-scale="3"] .menu-grid::after {
+  grid-column: 1 / -1;
+}
+
+/* 짧은 신청서도 마지막 입력란을 고정 안내창 위까지 스크롤할 수 있어야 합니다. */
+[data-help-text-scale="3"] :is(.ps-page, .fr-page, .tp-page, .mir-page) {
+  min-height: calc(100dvh + var(--help-panel-clearance, 0px));
+}
+
+[data-help-text-scale="3"] :is(.kiosk-page:not(.kiosk-menu-page), .kiosk-payment-page, .kiosk-settlement-page) {
+  overflow-y: auto;
+}
+
+[data-help-text-scale="3"] * {
+  /* transition: all인 버튼에서도 측정 중의 중간 글자 크기를 다시 확대하지 않습니다. */
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity !important;
+}
+
+[data-help-text-scale="3"]:not([data-help-text-measuring]) [data-help-font-size] {
+  font-size: calc(var(--help-base-font-size) * 1.12) !important;
+  line-height: var(--help-scaled-line-height) !important;
+}
+
+[data-help-text-scale="3"] :is(.kiosk-help-panel-actions, .public-help-heading) {
+  flex-wrap: wrap;
+}
+
+[data-help-text-scale="3"] .help-panel :is(h2, button) {
+  overflow-wrap: anywhere;
+}
+
+[data-help-text-scale="3"] :is(.menu-card-name, .option-name, .ingredient-name) {
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+[data-help-text-scale="3"] :is(.cart-summary-top, .cart-total, .ps-radio-row) {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  [data-help-text-scale="3"] .kiosk-page .header {
+    flex-wrap: wrap;
+    padding: 32px 24px 0;
+    gap: 16px 24px;
+  }
+
+  [data-help-text-scale="3"] .kiosk-page .menu-name {
+    flex-shrink: 0;
+    max-width: 100%;
+    word-break: keep-all;
+  }
+}
